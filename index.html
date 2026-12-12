@@ -1,781 +1,1868 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>将领合成计算机 - 3k887忆春风制作</title>
+    <title>御櫻亭 · 紫禁櫻山 3D 互動畫卷</title>
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Noto Sans SC', 'sans-serif'],
-                    },
-                    colors: {
-                        game: {
-                            bg: '#0f172a',
-                            card: '#1e293b',
-                            cardBorder: '#334155',
-                            gold: '#fbbf24',
-                            goldHover: '#f59e0b',
-                            star: '#38bdf8',
-                            moon: '#c084fc',
-                            sun: '#f97316',
-                            srank: '#ef4444',
-                            ssrank: '#eab308',
-                            stone: '#06b6d4'
-                        }
-                    }
-                }
-            }
+    <!-- Classical Chinese Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;600;700;900&display=swap" rel="stylesheet">
+
+    <!-- Three.js ES Modules Importmap -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
         }
+    }
     </script>
+
     <style>
-        body {
-            background-color: #0b0f19;
-            background-image: 
-                radial-gradient(at 20% 20%, rgba(251, 191, 36, 0.05) 0px, transparent 50%),
-                radial-gradient(at 80% 80%, rgba(99, 102, 241, 0.08) 0px, transparent 50%);
-            color: #f1f5f9;
-            position: relative;
-        }
-
-        /* 全屏倾斜重复网格水印 */
-        .watermark-grid-bg {
-            position: fixed;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            z-index: 9999;
-            pointer-events: none;
-            user-select: none;
-            display: flex;
-            flex-wrap: wrap;
-            align-content: flex-start;
-            justify-content: space-around;
-            transform: rotate(-22deg);
-            opacity: 0.11;
-        }
-
-        .watermark-item {
-            font-size: 15px;
-            font-weight: 800;
-            color: #f59e0b;
-            padding: 35px 45px;
-            white-space: nowrap;
-            letter-spacing: 1px;
-            text-shadow: 0 0 2px rgba(0,0,0,0.8);
-        }
-
-        .gold-gradient-text {
-            background: linear-gradient(135deg, #fef08a 0%, #f59e0b 50%, #d97706 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .glass-panel {
-            background: rgba(30, 41, 59, 0.75);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            position: relative;
-        }
-
-        /* 隐藏数字输入框的箭头 */
-        input[type=number]::-webkit-inner-spin-button,
-        input[type=number]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
+        * {
             margin: 0;
-        }
-        input[type=number] {
-            -moz-appearance: textfield;
-        }
-
-        /* 卡片角落水印标记 */
-        .card-corner-watermark {
-            position: absolute;
-            bottom: 4px;
-            right: 8px;
-            font-size: 10px;
-            font-weight: 700;
-            color: rgba(245, 158, 11, 0.25);
-            pointer-events: none;
+            padding: 0;
+            box-sizing: border-box;
             user-select: none;
-            letter-spacing: 0.5px;
+            -webkit-user-select: none;
         }
 
-        .input-watermark-bg {
-            background-image: linear-gradient(135deg, rgba(245, 158, 11, 0.03) 25%, transparent 25%, transparent 50%, rgba(245, 158, 11, 0.03) 50%, rgba(245, 158, 11, 0.03) 75%, transparent 75%, transparent);
-            background-size: 20px 20px;
+        html, body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background-color: #09101d;
+            font-family: 'Noto Serif TC', serif;
+        }
+
+        #canvas-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            cursor: grab;
+        }
+        #canvas-container:active {
+            cursor: grabbing;
+        }
+
+        /* Vertical Classical Calligraphy */
+        .vertical-text {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            letter-spacing: 0.35em;
+        }
+
+        /* Imperial Vermilion Seal */
+        .seal-stamp {
+            writing-mode: vertical-rl;
+            text-orientation: upright;
+            border: 1.5px solid #dc2626;
+            color: #fff7ed;
+            background: rgba(185, 28, 28, 0.88);
+            box-shadow: 0 2px 12px rgba(185, 28, 28, 0.45);
+            letter-spacing: 0.12em;
+        }
+
+        /* Ink-Glass Panel with Imperial Gold Border */
+        .ink-glass {
+            background: rgba(13, 19, 31, 0.68);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(217, 179, 108, 0.28);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 232, 185, 0.08);
+        }
+
+        .imperial-btn {
+            transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(217, 179, 108, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .imperial-btn:hover {
+            background: rgba(217, 179, 108, 0.16);
+            border-color: rgba(245, 208, 132, 0.55);
+            color: #fef3c7;
+        }
+        .imperial-btn.active {
+            background: linear-gradient(135deg, rgba(185, 28, 28, 0.82), rgba(140, 22, 22, 0.88));
+            border-color: rgba(251, 191, 36, 0.72);
+            color: #fffbeb;
+            box-shadow: 0 0 14px rgba(185, 28, 28, 0.45);
+        }
+
+        /* Custom Gold Range Slider */
+        input[type="range"].gold-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 4px;
+            background: rgba(217, 179, 108, 0.25);
+            border-radius: 999px;
+            outline: none;
+        }
+        input[type="range"].gold-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #f59e0b;
+            border: 2px solid #fef3c7;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+        }
+
+        /* Custom Scrollbar for Panel */
+        .panel-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .panel-scroll::-webkit-scrollbar-thumb {
+            background: rgba(217, 179, 108, 0.35);
+            border-radius: 4px;
+        }
+
+        /* Toast Animation */
+        @keyframes fadeUp {
+            0% { opacity: 0; transform: translate(-50%, 10px); }
+            15% { opacity: 1; transform: translate(-50%, 0); }
+            85% { opacity: 1; transform: translate(-50%, 0); }
+            100% { opacity: 0; transform: translate(-50%, -8px); }
+        }
+        .toast-anim {
+            animation: fadeUp 2.6s ease forwards;
         }
     </style>
 </head>
-<body class="min-h-screen py-6 px-3 sm:px-6 font-sans">
+<body class="text-stone-100">
 
-    <!-- 全屏平铺背景水印 -->
-    <div class="watermark-grid-bg" id="watermark-container"></div>
+    <!-- 3D WebGL Canvas -->
+    <div id="canvas-container"></div>
 
-    <div class="max-w-5xl mx-auto space-y-6 relative z-10">
-
-        <!-- 顶部 Header 标题与模式切换 -->
-        <header class="glass-panel rounded-2xl p-4 sm:p-6 text-center relative overflow-hidden border border-amber-500/20 shadow-2xl">
-            <div class="absolute -right-6 -top-2 text-[55px] font-black text-amber-500/5 select-none pointer-events-none rotate-12">
-                3k887忆春风制作
-            </div>
-            <div class="absolute -left-6 -bottom-2 text-[40px] font-black text-amber-500/5 select-none pointer-events-none -rotate-12">
-                3k887忆春风制作
-            </div>
-
-            <div class="relative z-10">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-xs font-semibold mb-2 shadow-inner">
-                    <i class="fa-solid fa-certificate text-amber-400"></i>
-                    <span>正版水印出品：<strong class="text-amber-300">3k887忆春风制作</strong></span>
-                </div>
-                <h1 class="text-3xl sm:text-4xl font-black tracking-wide gold-gradient-text mb-2">
-                    将领合成计算机
-                </h1>
-                <p class="text-slate-400 text-xs sm:text-sm max-w-xl mx-auto">
-                    支持将领合成折算、进阶石需求精算、双向缺口分析及受限合成预测
-                </p>
-
-                <!-- 模式切换开关 -->
-                <div class="mt-5 inline-flex p-1.5 rounded-xl bg-slate-900/80 border border-slate-700/80 relative">
-                    <button id="mode-normal-btn" onclick="setMode('normal')" class="relative z-10 px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 flex items-center gap-2 text-white bg-slate-800 shadow-lg border border-slate-600">
-                        <i class="fa-solid fa-scale-balanced text-slate-400"></i>
-                        常规模式 <span class="text-xs px-2 py-0.5 rounded bg-slate-700 text-amber-300">6 合 1</span>
-                    </button>
-                    <button id="mode-event-btn" onclick="setMode('event')" class="relative z-10 px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 flex items-center gap-2 text-slate-400 hover:text-white">
-                        <i class="fa-solid fa-bolt text-red-400"></i>
-                        限时活动 <span class="text-xs px-2 py-0.5 rounded bg-red-950 text-red-300 border border-red-800">5 合 1</span>
-                    </button>
-                </div>
-            </div>
-            <div class="card-corner-watermark">【3k887忆春风制作】</div>
-        </header>
-
-        <!-- 主内容区域：两列布局 -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-            <!-- 左侧：输入面板 -->
-            <div class="lg:col-span-5 space-y-6">
-                <!-- 1. 当前库存输入（将领 + 进阶石） -->
-                <div class="glass-panel rounded-2xl p-5 border border-slate-700/60 shadow-xl relative overflow-hidden">
-                    <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-700/50">
-                        <h2 class="text-lg font-bold flex items-center gap-2 text-amber-400">
-                            <i class="fa-solid fa-boxes-stacked"></i> 当前拥有的资源
-                        </h2>
-                        <div class="flex gap-2">
-                            <button onclick="fillDemoData()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-600 transition">
-                                示例数据
-                            </button>
-                            <button onclick="clearInventory()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-red-900/40 text-slate-300 hover:text-red-300 border border-slate-600 transition">
-                                清空
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 输入项列表 -->
-                    <div class="space-y-2.5 input-watermark-bg p-1 rounded-xl">
-                        <!-- 星星 -->
-                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 relative">
-                            <div class="flex items-center gap-2 min-w-[100px]">
-                                <span class="text-lg">⭐</span>
-                                <span class="text-xs sm:text-sm font-bold text-sky-400">星星将领</span>
-                            </div>
-                            <div class="flex items-center gap-1">
-                                <button onclick="adjustValue('star', -1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center transition active:scale-95">-</button>
-                                <input type="number" id="input-star" value="0" min="0" oninput="calculate()" class="w-16 sm:w-20 text-center bg-slate-950 border border-slate-700 rounded-lg py-1 text-amber-400 font-bold focus:outline-none focus:border-amber-500">
-                                <button onclick="adjustValue('star', 1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center transition active:scale-95">+</button>
-                            </div>
-                        </div>
-
-                        <!-- 月亮 -->
-                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 relative">
-                            <div class="flex items-center gap-2 min-w-[100px]">
-                                <span class="text-lg">🌙</span>
-                                <span class="text-xs sm:text-sm font-bold text-purple-400">月亮将领</span>
-                            </div>
-                            <div class="flex items-center gap-1">
-                                <button onclick="adjustValue('moon', -1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center transition active:scale-95">-</button>
-                                <input type="number" id="input-moon" value="0" min="0" oninput="calculate()" class="w-16 sm:w-20 text-center bg-slate-950 border border-slate-700 rounded-lg py-1 text-purple-400 font-bold focus:outline-none focus:border-purple-500">
-                                <button onclick="adjustValue('moon', 1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center transition active:scale-95">+</button>
-                            </div>
-                        </div>
-
-                        <!-- 太阳 -->
-                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 relative">
-                            <div class="flex items-center gap-2 min-w-[100px]">
-                                <span class="text-lg">☀️</span>
-                                <span class="text-xs sm:text-sm font-bold text-orange-400">太阳将领</span>
-                            </div>
-                            <div class="flex items-center gap-1">
-                                <button onclick="adjustValue('sun', -1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center transition active:scale-95">-</button>
-                                <input type="number" id="input-sun" value="0" min="0" oninput="calculate()" class="w-16 sm:w-20 text-center bg-slate-950 border border-slate-700 rounded-lg py-1 text-orange-400 font-bold focus:outline-none focus:border-orange-500">
-                                <button onclick="adjustValue('sun', 1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center transition active:scale-95">+</button>
-                            </div>
-                        </div>
-
-                        <!-- S级 -->
-                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 relative">
-                            <div class="flex items-center gap-2 min-w-[100px]">
-                                <span class="text-lg">🔥</span>
-                                <span class="text-xs sm:text-sm font-bold text-red-400">S级将领</span>
-                            </div>
-                            <div class="flex items-center gap-1">
-                                <button onclick="adjustValue('srank', -1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center transition active:scale-95">-</button>
-                                <input type="number" id="input-srank" value="0" min="0" oninput="calculate()" class="w-16 sm:w-20 text-center bg-slate-950 border border-slate-700 rounded-lg py-1 text-red-400 font-bold focus:outline-none focus:border-red-500">
-                                <button onclick="adjustValue('srank', 1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center transition active:scale-95">+</button>
-                            </div>
-                        </div>
-
-                        <!-- SS级 -->
-                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/80 border border-slate-800 relative">
-                            <div class="flex items-center gap-2 min-w-[100px]">
-                                <span class="text-lg">👑</span>
-                                <span class="text-xs sm:text-sm font-bold text-yellow-400">SS级将领</span>
-                            </div>
-                            <div class="flex items-center gap-1">
-                                <button onclick="adjustValue('ssrank', -1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center transition active:scale-95">-</button>
-                                <input type="number" id="input-ssrank" value="0" min="0" oninput="calculate()" class="w-16 sm:w-20 text-center bg-slate-950 border border-slate-700 rounded-lg py-1 text-yellow-400 font-bold focus:outline-none focus:border-yellow-500">
-                                <button onclick="adjustValue('ssrank', 1)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center transition active:scale-95">+</button>
-                            </div>
-                        </div>
-
-                        <!-- 进阶石 -->
-                        <div class="flex items-center justify-between p-2.5 rounded-xl bg-cyan-950/40 border border-cyan-500/30 relative">
-                            <div class="flex items-center gap-2 min-w-[100px]">
-                                <span class="text-lg">💎</span>
-                                <span class="text-xs sm:text-sm font-bold text-cyan-300">进阶石数量</span>
-                            </div>
-                            <div class="flex items-center gap-1">
-                                <button onclick="adjustValue('stone', -5)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center transition active:scale-95">-5</button>
-                                <input type="number" id="input-stone" value="0" min="0" oninput="calculate()" class="w-16 sm:w-20 text-center bg-slate-950 border border-cyan-600 rounded-lg py-1 text-cyan-300 font-bold focus:outline-none focus:border-cyan-400">
-                                <button onclick="adjustValue('stone', 5)" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center transition active:scale-95">+5</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-corner-watermark">3k887忆春风制作</div>
-                </div>
-
-                <!-- 2. 目标等级推导 -->
-                <div class="glass-panel rounded-2xl p-5 border border-slate-700/60 shadow-xl relative overflow-hidden">
-                    <h2 class="text-lg font-bold flex items-center gap-2 text-amber-400 mb-4 pb-3 border-b border-slate-700/50">
-                        <i class="fa-solid fa-bullseye"></i> 想要合成的目标
-                    </h2>
-                    
-                    <div class="grid grid-cols-2 gap-3 relative z-10">
-                        <div>
-                            <label class="block text-xs text-slate-400 mb-1">目标等级</label>
-                            <select id="target-level" onchange="calculate()" class="w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-sm font-bold text-amber-300 focus:outline-none focus:border-amber-500">
-                                <option value="moon">🌙 月亮将领</option>
-                                <option value="sun">☀️ 太阳将领</option>
-                                <option value="srank">🔥 S级将领</option>
-                                <option value="ssrank" selected>👑 SS级将领</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs text-slate-400 mb-1">需求数量</label>
-                            <div class="flex items-center gap-1">
-                                <button onclick="adjustTargetCount(-1)" class="w-8 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center">-</button>
-                                <input type="number" id="target-count" value="1" min="1" oninput="calculate()" class="w-full text-center bg-slate-950 border border-slate-700 rounded-lg py-1.5 text-amber-400 font-bold focus:outline-none focus:border-amber-500">
-                                <button onclick="adjustTargetCount(1)" class="w-8 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold flex items-center justify-center">+</button>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-corner-watermark">3k887忆春风制作</div>
-                </div>
-            </div>
-
-            <!-- 右侧：计算结果展示 -->
-            <div class="lg:col-span-7 space-y-6">
-
-                <!-- 功能一：最大化合成结果 & 进阶石需求 -->
-                <div class="glass-panel rounded-2xl p-5 border border-slate-700/60 shadow-xl relative overflow-hidden">
-                    <div class="absolute inset-0 flex items-center justify-center pointer-events-none select-none opacity-[0.04]">
-                        <span class="text-5xl sm:text-6xl font-black tracking-widest text-amber-300 -rotate-12">
-                            3k887忆春风制作
-                        </span>
-                    </div>
-
-                    <div id="mode-badge" class="absolute top-3 right-3 text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">
-                        常规模式 (6合1)
-                    </div>
-
-                    <h2 class="text-lg font-bold flex items-center gap-2 text-slate-200 mb-4">
-                        <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> 当前库存理论最高合成
-                    </h2>
-
-                    <!-- 阶梯合成卡片展示 -->
-                    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-4 relative z-10">
-                        <div class="p-3 rounded-xl bg-slate-900/80 border border-yellow-500/30 text-center flex flex-col items-center justify-center">
-                            <span class="text-xl mb-0.5">👑</span>
-                            <span class="text-[11px] text-slate-400">最终SS级</span>
-                            <span id="res-synth-ssrank" class="text-xl font-black text-yellow-400 mt-0.5">0</span>
-                        </div>
-                        <div class="p-3 rounded-xl bg-slate-900/50 border border-slate-800 text-center flex flex-col items-center justify-center">
-                            <span class="text-xl mb-0.5">🔥</span>
-                            <span class="text-[11px] text-slate-400">剩余S级</span>
-                            <span id="res-synth-srank" class="text-lg font-bold text-red-400 mt-0.5">0</span>
-                        </div>
-                        <div class="p-3 rounded-xl bg-slate-900/50 border border-slate-800 text-center flex flex-col items-center justify-center">
-                            <span class="text-xl mb-0.5">☀️</span>
-                            <span class="text-[11px] text-slate-400">剩余太阳</span>
-                            <span id="res-synth-sun" class="text-lg font-bold text-orange-400 mt-0.5">0</span>
-                        </div>
-                        <div class="p-3 rounded-xl bg-slate-900/50 border border-slate-800 text-center flex flex-col items-center justify-center">
-                            <span class="text-xl mb-0.5">🌙</span>
-                            <span class="text-[11px] text-slate-400">剩余月亮</span>
-                            <span id="res-synth-moon" class="text-lg font-bold text-purple-400 mt-0.5">0</span>
-                        </div>
-                        <div class="p-3 rounded-xl bg-slate-900/50 border border-slate-800 text-center flex flex-col items-center justify-center col-span-2 sm:col-span-1">
-                            <span class="text-xl mb-0.5">⭐</span>
-                            <span class="text-[11px] text-slate-400">剩余星星</span>
-                            <span id="res-synth-star" class="text-lg font-bold text-sky-400 mt-0.5">0</span>
-                        </div>
-                    </div>
-
-                    <!-- 进阶石消耗与实际受限推导提示 -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 relative z-10">
-                        <div class="p-3 rounded-xl bg-cyan-950/30 border border-cyan-500/20 text-xs text-slate-300 space-y-1">
-                            <div class="flex justify-between items-center">
-                                <span class="text-cyan-400 font-semibold"><i class="fa-solid fa-gem mr-1"></i>理论合成所需进阶石：</span>
-                                <strong id="res-synth-need-stones" class="text-cyan-300 font-black text-sm">0 个</strong>
-                            </div>
-                            <div class="flex justify-between items-center text-slate-400 text-[11px]">
-                                <span>现有进阶石储备：</span>
-                                <span id="res-synth-have-stones" class="font-bold text-slate-200">0 个</span>
-                            </div>
-                        </div>
-
-                        <div id="stone-status-card" class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 text-xs flex flex-col justify-center">
-                            <div class="flex items-center gap-1.5 font-bold" id="stone-status-title">
-                                <i class="fa-solid fa-circle-check text-emerald-400"></i>
-                                <span>进阶石储备充足</span>
-                            </div>
-                            <p class="text-[11px] text-slate-400 mt-0.5" id="stone-status-desc">能顺畅完成所有将领进阶</p>
-                        </div>
-                    </div>
-
-                    <!-- 受限实际合成结果展示条 (仅在进阶石不够时触发显示) -->
-                    <div id="limited-synth-box" class="hidden p-3 rounded-xl bg-amber-950/40 border border-amber-500/30 text-xs text-amber-200 space-y-1 relative z-10">
-                        <div class="font-bold flex items-center gap-1.5 text-amber-400">
-                            <i class="fa-solid fa-triangle-exclamation"></i>
-                            <span>进阶石上限卡住！实际仅能合成：</span>
-                        </div>
-                        <p class="text-slate-300 font-medium" id="limited-synth-text">
-                            用完当前 0 个进阶石后，最高完成合成：-
-                        </p>
-                    </div>
-
-                    <div class="mt-3 p-2.5 rounded-xl bg-slate-900/60 border border-slate-800 text-xs text-slate-400 flex justify-between items-center relative z-10">
-                        <span>当前所有库存折算为基础<strong class="text-amber-400">星星将领</strong>总量：</span>
-                        <span id="res-total-stars" class="text-sm font-black text-amber-400">0 个</span>
-                    </div>
-                    <div class="card-corner-watermark">3k887忆春风制作</div>
-                </div>
-
-                <!-- 功能二：目标缺口分析 (包含将领与进阶石) -->
-                <div class="glass-panel rounded-2xl p-5 border border-slate-700/60 shadow-xl space-y-4 relative overflow-hidden">
-                    <h2 class="text-lg font-bold flex items-center gap-2 text-slate-200">
-                        <i class="fa-solid fa-calculator text-amber-400"></i> 目标缺口与补充建议
-                    </h2>
-
-                    <!-- 状态提示条 -->
-                    <div id="status-banner" class="p-4 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-3 relative z-10">
-                        <div id="status-icon" class="text-2xl">💡</div>
-                        <div>
-                            <div id="status-title" class="font-bold text-sm text-slate-200">请输入数据</div>
-                            <div id="status-desc" class="text-xs text-slate-400">设定目标并输入现有资源以查看缺口分析</div>
-                        </div>
-                    </div>
-
-                    <!-- 目标分析数据对比 (将领 + 进阶石) -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs relative z-10">
-                        <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1">
-                            <div class="text-slate-400">达成目标需要将领/进阶石：</div>
-                            <div class="text-slate-200 font-bold">
-                                ⭐ 星星: <span id="res-target-need-stars" class="text-amber-400">0</span> 个 | 
-                                💎 石头: <span id="res-target-need-stones" class="text-cyan-400">0</span> 个
-                            </div>
-                        </div>
-                        <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 space-y-1">
-                            <div class="text-slate-400">尚缺资源 (将领缺口 / 进阶石缺口)：</div>
-                            <div class="text-slate-200 font-bold">
-                                缺星: <span id="res-gap-stars-summary" class="text-red-400">0</span> | 
-                                缺石头: <span id="res-gap-stones-summary" class="text-red-400">0</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 缺口补充建议方案 -->
-                    <div id="gap-suggestion-box" class="pt-2 relative z-10">
-                        <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2.5 flex justify-between items-center">
-                            <span>若直接补充特定等级将领（尚差）：</span>
-                            <span class="text-[10px] text-amber-500/50 font-normal">水印防伪：3k887忆春风制作</span>
-                        </h3>
-                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                            <div class="p-2.5 rounded-xl bg-slate-900/40 border border-slate-800/80 text-center">
-                                <div class="text-xs text-slate-400 mb-1">⭐ 星星</div>
-                                <div id="gap-star" class="font-bold text-sky-400">0 个</div>
-                            </div>
-                            <div class="p-2.5 rounded-xl bg-slate-900/40 border border-slate-800/80 text-center">
-                                <div class="text-xs text-slate-400 mb-1">🌙 月亮</div>
-                                <div id="gap-moon" class="font-bold text-purple-400">0 个</div>
-                            </div>
-                            <div class="p-2.5 rounded-xl bg-slate-900/40 border border-slate-800/80 text-center">
-                                <div class="text-xs text-slate-400 mb-1">☀️ 太阳</div>
-                                <div id="gap-sun" class="font-bold text-orange-400">0 个</div>
-                            </div>
-                            <div id="gap-srank-container" class="p-2.5 rounded-xl bg-slate-900/40 border border-slate-800/80 text-center">
-                                <div class="text-xs text-slate-400 mb-1">🔥 S级</div>
-                                <div id="gap-srank" class="font-bold text-red-400">0 个</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="card-corner-watermark">3k887忆春风制作</div>
-                </div>
-
-                <!-- 进阶石与合成比例规则说明 (已修复 LaTeX/格式问题，使用精美图标与文字展示) -->
-                <div class="glass-panel rounded-2xl p-4 border border-slate-700/60 text-xs text-slate-400 space-y-2 relative">
-                    <div class="flex flex-wrap justify-between items-center gap-2 font-semibold text-slate-300">
-                        <span class="text-cyan-400 flex items-center gap-1.5"><i class="fa-solid fa-gem"></i> 进阶石消耗规则：</span>
-                        <div class="flex items-center gap-1 sm:gap-2 flex-wrap text-slate-200">
-                            <span>星 <i class="fa-solid fa-angle-right text-slate-500"></i> 月 <span class="text-amber-400 font-bold">(1)</span></span>
-                            <span class="text-slate-600">|</span>
-                            <span>月 <i class="fa-solid fa-angle-right text-slate-500"></i> 阳 <span class="text-amber-400 font-bold">(2)</span></span>
-                            <span class="text-slate-600">|</span>
-                            <span>阳 <i class="fa-solid fa-angle-right text-slate-500"></i> S <span class="text-amber-400 font-bold">(5)</span></span>
-                            <span class="text-slate-600">|</span>
-                            <span>S <i class="fa-solid fa-angle-right text-slate-500"></i> SS <span class="text-amber-400 font-bold">(10)</span></span>
-                        </div>
-                    </div>
-                    <div class="flex flex-wrap justify-between items-center gap-2 text-[11px] pt-2 border-t border-slate-800">
-                        <span id="rate-info" class="text-slate-300 font-medium">1月亮 = 6星 | 1太阳 = 36星 | 1S级 = 216星 | 1SS级 = 1296星</span>
-                        <span class="text-amber-500/50 font-bold ml-auto">3k887忆春风制作</span>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
-        <!-- 页脚水印与版权说明 -->
-        <footer class="text-center text-xs text-slate-500 py-6 border-t border-slate-800/60 mt-8 space-y-2">
-            <div class="flex items-center justify-center gap-2 text-amber-500/80 font-bold text-sm">
-                <i class="fa-solid fa-shield-halved"></i>
-                <span>将领合成计算机 &bull; 3k887忆春风制作</span>
-            </div>
-            <p class="text-slate-600 text-[11px]">
-                全自动将领进阶与进阶石精算 &bull; 支持常规(6合1)及活动(5合1)模式
+    <!-- Top-Right Vertical Title & Imperial Seal -->
+    <div class="fixed top-6 right-6 z-20 pointer-events-none flex flex-row-reverse items-start gap-3">
+        <h1 class="vertical-text text-3xl sm:text-4xl font-bold text-amber-50 drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
+            御櫻亭
+        </h1>
+        <div class="flex flex-col items-center gap-3 mt-1">
+            <span class="seal-stamp text-xs font-bold px-1 py-1.5 rounded-sm">
+                紫禁
+            </span>
+            <p class="vertical-text text-xs text-amber-100/85 tracking-widest drop-shadow">
+                重簷琉璃 · 櫻山落雪
             </p>
-        </footer>
+        </div>
     </div>
 
-    <script>
-        // 渲染全屏平铺网格水印
-        function generateWatermarks() {
-            const container = document.getElementById('watermark-container');
-            const watermarkText = "3k887忆春风制作";
-            let html = '';
-            for (let i = 0; i < 90; i++) {
-                html += `<div class="watermark-item">${watermarkText}</div>`;
+    <!-- Top-Left Collapsible Imperial Control Panel -->
+    <div class="fixed top-5 left-5 z-20 w-[268px] sm:w-[292px]">
+        <button id="toggle-panel-btn"
+            class="ink-glass rounded-xl px-4 py-2.5 flex items-center justify-between gap-3 w-full text-sm font-semibold text-amber-100 hover:bg-amber-900/20 transition cursor-pointer">
+            <span class="flex items-center gap-2">
+                <span class="text-amber-400">❖</span>
+                <span>雅境控制面板</span>
+            </span>
+            <svg id="panel-chevron" class="w-4 h-4 text-amber-200/80 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+            </svg>
+        </button>
+
+        <div id="panel-body" class="ink-glass panel-scroll rounded-xl mt-2 p-3.5 space-y-3.5 max-h-[calc(100vh-120px)] overflow-y-auto transition-all duration-300">
+            <!-- Atmosphere Presets -->
+            <div>
+                <div class="text-xs text-amber-200/80 mb-2 flex items-center justify-between">
+                    <span>天色意境</span>
+                    <span id="current-mood-label" class="text-amber-300 font-semibold">月夜櫻雪</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button data-preset="night" class="preset-btn imperial-btn active rounded-lg py-1.5 px-1 text-xs text-center cursor-pointer">月夜櫻雪</button>
+                    <button data-preset="sunset" class="preset-btn imperial-btn rounded-lg py-1.5 px-1 text-xs text-center cursor-pointer">霞光御苑</button>
+                    <button data-preset="morning" class="preset-btn imperial-btn rounded-lg py-1.5 px-1 text-xs text-center cursor-pointer">煙雨晴櫻</button>
+                </div>
+            </div>
+
+            <div class="h-px bg-amber-200/15"></div>
+
+            <!-- Camera View Presets -->
+            <div>
+                <div class="text-xs text-amber-200/80 mb-2">賞景視角</div>
+                <div class="grid grid-cols-2 gap-1.5">
+                    <button data-cam="overview" class="cam-btn imperial-btn active rounded-lg py-1.5 px-2 text-xs text-center cursor-pointer">全景覽勝</button>
+                    <button data-cam="pavilion" class="cam-btn imperial-btn rounded-lg py-1.5 px-2 text-xs text-center cursor-pointer">御亭精賞</button>
+                    <button data-cam="mountain" class="cam-btn imperial-btn rounded-lg py-1.5 px-2 text-xs text-center cursor-pointer">櫻山仰望</button>
+                    <button data-cam="bridge" class="cam-btn imperial-btn rounded-lg py-1.5 px-2 text-xs text-center cursor-pointer">橋畔賞燈</button>
+                </div>
+            </div>
+
+            <div class="h-px bg-amber-200/15"></div>
+
+            <!-- Sakura Density & Wind Sliders -->
+            <div class="space-y-2.5">
+                <div>
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-amber-200/80">落櫻密度</span>
+                        <span id="sakura-density-label" class="text-pink-300">漫天櫻雪 (4200)</span>
+                    </div>
+                    <input id="slider-density" type="range" min="800" max="5500" step="100" value="4200" class="gold-slider">
+                </div>
+                <div>
+                    <div class="flex justify-between text-xs mb-1">
+                        <span class="text-amber-200/80">山風風力</span>
+                        <span id="wind-speed-label" class="text-amber-200">微風拂面</span>
+                    </div>
+                    <input id="slider-wind" type="range" min="0.2" max="2.8" step="0.1" value="1.0" class="gold-slider">
+                </div>
+            </div>
+
+            <div class="h-px bg-amber-200/15"></div>
+
+            <!-- Interactive Action Buttons -->
+            <div class="grid grid-cols-2 gap-1.5">
+                <button id="btn-lantern" class="imperial-btn rounded-lg py-2 px-2 text-xs flex items-center justify-center gap-1.5 cursor-pointer text-amber-100">
+                    <span>🏮</span><span>放河燈</span>
+                </button>
+                <button id="btn-autorotate" class="imperial-btn rounded-lg py-2 px-2 text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>🔄</span><span>自動環視</span>
+                </button>
+                <button id="btn-reset" class="imperial-btn col-span-2 rounded-lg py-1.5 px-2 text-xs flex items-center justify-center gap-1.5 cursor-pointer">
+                    <span>🧭</span><span>重置初始視角</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom-Left Hint -->
+    <div class="fixed bottom-4 left-5 z-10 pointer-events-none">
+        <div class="ink-glass rounded-full px-3.5 py-1.5 text-[11px] sm:text-xs text-amber-100/90 flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-pink-400 animate-pulse"></span>
+            <span>拖曳旋轉 · 滾輪縮放 · 右鍵平移 · 點擊水面放河燈</span>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="fixed bottom-16 left-1/2 z-30 pointer-events-none"></div>
+
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        // =========================================================================
+        // Global State & Scene References
+        // =========================================================================
+        let scene, camera, renderer, controls;
+        const clock = new THREE.Clock();
+
+        let waterMesh, waterGeo, waterBaseY;
+        let ambientLight, hemiLight, dirLight;
+        let moonGroup, moonMesh, moonHalo, starsPoints, cloudsGroup;
+        let waterfallParticles, waterfallData = [];
+
+        // Interactive & Animated Objects
+        const palaceLanterns = [];
+        const windBells = [];
+        const riverLanterns = [];
+        const waterRipples = [];
+
+        // Massive Instanced Sakura Petals
+        const MAX_PETALS = 5500;
+        let sakuraInstancedMesh;
+        let activePetalCount = 4200;
+        let windStrength = 1.0;
+        const petalStates = [];
+        const dummy = new THREE.Object3D();
+
+        // Smooth Camera Transition State
+        let camTransition = null;
+
+        // Raycaster for Water Click
+        const raycaster = new THREE.Raycaster();
+        const pointer = new THREE.Vector2();
+        let pointerDownPos = { x: 0, y: 0 };
+
+        // Camera Presets
+        const CAM_PRESETS = {
+            overview: {
+                name: '全景覽勝',
+                pos: new THREE.Vector3(28, 13.5, 32),
+                target: new THREE.Vector3(0, 5.2, -4)
+            },
+            pavilion: {
+                name: '御亭精賞',
+                pos: new THREE.Vector3(11.5, 7.6, 12.2),
+                target: new THREE.Vector3(0, 5.8, 0)
+            },
+            mountain: {
+                name: '櫻山仰望',
+                pos: new THREE.Vector3(24, 9.5, 22),
+                target: new THREE.Vector3(-4, 15, -36)
+            },
+            bridge: {
+                name: '橋畔賞燈',
+                pos: new THREE.Vector3(17.5, 4.2, 16.5),
+                target: new THREE.Vector3(6.5, 2.8, 0)
             }
-            container.innerHTML = html;
-        }
-
-        let currentMode = 'normal'; // 'normal' (6合1) 或 'event' (5合1)
-
-        const LEVELS = ['star', 'moon', 'sun', 'srank', 'ssrank'];
-        const LEVEL_NAMES = {
-            star: '星星将领',
-            moon: '月亮将领',
-            sun: '太阳将领',
-            srank: 'S级将领',
-            ssrank: 'SS级将领'
         };
 
-        // 进阶石消耗常量表 (单次合成一个高阶消耗的进阶石)
-        const STONE_COSTS = {
-            moon: 1,   // 星 -> 月
-            sun: 2,    // 月 -> 阳
-            srank: 5,  // 阳 -> S
-            ssrank: 10 // S -> SS
+        // Atmosphere Presets
+        const ATMOSPHERES = {
+            night: {
+                name: '月夜櫻雪',
+                bg: 0x0a1324,
+                fog: 0x101c33,
+                fogDensity: 0.0085,
+                ambient: 0x3b4d70,
+                ambientInt: 0.8,
+                hemiSky: 0x425c8a,
+                hemiGround: 0x151e2e,
+                hemiInt: 0.65,
+                dirColor: 0xcce0ff,
+                dirInt: 1.05,
+                dirPos: [-38, 42, -52],
+                waterColor: 0x0c2138,
+                waterEmissive: 0x06101f,
+                moonColor: 0xfff5d6,
+                moonPos: [-52, 40, -95],
+                moonScale: 1.05,
+                starsOpacity: 0.9,
+                lanternInt: 2.2,
+                cloudColor: 0x4b6285,
+                cloudOpacity: 0.25
+            },
+            sunset: {
+                name: '霞光御苑',
+                bg: 0x422133,
+                fog: 0x8a4549,
+                fogDensity: 0.008,
+                ambient: 0xa8645c,
+                ambientInt: 0.9,
+                hemiSky: 0xffa673,
+                hemiGround: 0x301b28,
+                hemiInt: 0.8,
+                dirColor: 0xffa35c,
+                dirInt: 1.55,
+                dirPos: [-45, 22, -60],
+                waterColor: 0x472c3c,
+                waterEmissive: 0x261018,
+                moonColor: 0xffb86c,
+                moonPos: [-55, 22, -92],
+                moonScale: 1.3,
+                starsOpacity: 0.18,
+                lanternInt: 1.6,
+                cloudColor: 0xf7a483,
+                cloudOpacity: 0.38
+            },
+            morning: {
+                name: '煙雨晴櫻',
+                bg: 0xc9dce0,
+                fog: 0xd1e0e3,
+                fogDensity: 0.0095,
+                ambient: 0xe2eff2,
+                ambientInt: 1.05,
+                hemiSky: 0xf0f8fa,
+                hemiGround: 0x738582,
+                hemiInt: 0.9,
+                dirColor: 0xfff7e6,
+                dirInt: 1.15,
+                dirPos: [38, 48, -40],
+                waterColor: 0x5c8087,
+                waterEmissive: 0x1a2c30,
+                moonColor: 0xfffdf5,
+                moonPos: [45, 38, -95],
+                moonScale: 0.85,
+                starsOpacity: 0.0,
+                lanternInt: 0.7,
+                cloudColor: 0xf2f8f8,
+                cloudOpacity: 0.52
+            }
         };
 
-        // 切换模式
-        function setMode(mode) {
-            currentMode = mode;
-            const normalBtn = document.getElementById('mode-normal-btn');
-            const eventBtn = document.getElementById('mode-event-btn');
-            const modeBadge = document.getElementById('mode-badge');
+        let currentAtmoKey = 'night';
 
-            if (mode === 'normal') {
-                normalBtn.className = "relative z-10 px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 flex items-center gap-2 text-white bg-slate-800 shadow-lg border border-slate-600";
-                eventBtn.className = "relative z-10 px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 flex items-center gap-2 text-slate-400 hover:text-white";
-                modeBadge.className = "absolute top-3 right-3 text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold";
-                modeBadge.innerText = "常规模式 (6合1)";
-            } else {
-                eventBtn.className = "relative z-10 px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 flex items-center gap-2 text-white bg-red-600 shadow-lg shadow-red-900/50";
-                normalBtn.className = "relative z-10 px-5 py-2.5 rounded-lg text-sm font-bold transition-all duration-300 flex items-center gap-2 text-slate-400 hover:text-white";
-                modeBadge.className = "absolute top-3 right-3 text-xs px-2.5 py-1 rounded-full bg-red-500/20 text-red-300 border border-red-500/40 font-semibold";
-                modeBadge.innerText = "限时活动 (5合1)";
+        // =========================================================================
+        // Procedural High-Resolution HTML5 CanvasTextures
+        // =========================================================================
+
+        // 1. White Marble (漢白玉) Texture with subtle veining & cloud border
+        function createMarbleTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 512;
+            const ctx = c.getContext('2d');
+
+            ctx.fillStyle = '#edece6';
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Subtle marble veins
+            for (let i = 0; i < 45; i++) {
+                ctx.strokeStyle = `rgba(175, 178, 182, ${0.08 + Math.random() * 0.14})`;
+                ctx.lineWidth = 1 + Math.random() * 3;
+                ctx.beginPath();
+                let x = Math.random() * 512;
+                let y = Math.random() * 512;
+                ctx.moveTo(x, y);
+                for (let s = 0; s < 6; s++) {
+                    x += (Math.random() - 0.5) * 120;
+                    y += (Math.random() - 0.5) * 120;
+                    ctx.lineTo(x, y);
+                }
+                ctx.stroke();
             }
 
-            calculate();
+            // Carved relief cloud frame
+            ctx.strokeStyle = 'rgba(140, 142, 138, 0.35)';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(18, 18, 476, 476);
+            ctx.lineWidth = 2;
+            ctx.strokeRect(32, 32, 448, 448);
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
         }
 
-        function adjustValue(id, delta) {
-            const input = document.getElementById(`input-${id}`);
-            let val = parseInt(input.value) || 0;
-            val = Math.max(0, val + delta);
-            input.value = val;
-            calculate();
-        }
+        // 2. Imperial Hexi Caihua (故宮和璽彩畫：青綠金雲龍紋)
+        function createHexiPaintingTexture() {
+            const c = document.createElement('canvas');
+            c.width = 1024; c.height = 256;
+            const ctx = c.getContext('2d');
 
-        function adjustTargetCount(delta) {
-            const input = document.getElementById('target-count');
-            let val = parseInt(input.value) || 1;
-            val = Math.max(1, val + delta);
-            input.value = val;
-            calculate();
-        }
+            // Base imperial cobalt blue & jade green bands
+            ctx.fillStyle = '#0e3b66';
+            ctx.fillRect(0, 0, 1024, 256);
 
-        function clearInventory() {
-            LEVELS.forEach(lvl => {
-                document.getElementById(`input-${lvl}`).value = 0;
-            });
-            document.getElementById('input-stone').value = 0;
-            calculate();
-        }
+            // Jade green center panel
+            ctx.fillStyle = '#116354';
+            ctx.fillRect(40, 36, 944, 184);
 
-        function fillDemoData() {
-            document.getElementById('input-star').value = 28;
-            document.getElementById('input-moon').value = 8;
-            document.getElementById('input-sun').value = 4;
-            document.getElementById('input-srank').value = 2;
-            document.getElementById('input-ssrank').value = 0;
-            document.getElementById('input-stone').value = 25;
-            calculate();
-        }
+            // Gold border lines (瀝粉貼金)
+            ctx.strokeStyle = '#f2c14e';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(16, 16, 992, 224);
+            ctx.lineWidth = 4;
+            ctx.strokeRect(40, 36, 944, 184);
 
-        function getRatio() {
-            return currentMode === 'event' ? 5 : 6;
-        }
+            // Center imperial crimson-gold medallion (枋心)
+            ctx.fillStyle = '#8f1d21';
+            ctx.fillRect(360, 46, 304, 164);
+            ctx.strokeStyle = '#ffd166';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(360, 46, 304, 164);
 
-        function getStarEquivalent(level, ratio) {
-            switch(level) {
-                case 'star': return 1;
-                case 'moon': return ratio;
-                case 'sun': return Math.pow(ratio, 2);
-                case 'srank': return Math.pow(ratio, 3);
-                case 'ssrank': return Math.pow(ratio, 4);
-                default: return 1;
-            }
-        }
+            // Stylized golden cloud-dragon scrolls
+            ctx.strokeStyle = '#ffd166';
+            ctx.lineWidth = 4;
+            for (let i = 0; i < 8; i++) {
+                const cx = 100 + i * 118;
+                const cy = 128;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 34, 0.2, Math.PI * 1.7);
+                ctx.stroke();
 
-        // 递归/计算合成某目标等级需消耗的【总进阶石】
-        function getStonesNeededForSingleTarget(level, ratio) {
-            if (level === 'star') return 0;
-            if (level === 'moon') return STONE_COSTS.moon; // 1
-            if (level === 'sun') return ratio * getStonesNeededForSingleTarget('moon', ratio) + STONE_COSTS.sun; // ratio * 1 + 2
-            if (level === 'srank') return ratio * getStonesNeededForSingleTarget('sun', ratio) + STONE_COSTS.srank; 
-            if (level === 'ssrank') return ratio * getStonesNeededForSingleTarget('srank', ratio) + STONE_COSTS.ssrank;
-            return 0;
-        }
-
-        // 核心计算与结果分析
-        function calculate() {
-            const ratio = getRatio();
-
-            // 1. 获取输入数据
-            const inventory = {};
-            LEVELS.forEach(lvl => {
-                inventory[lvl] = Math.max(0, parseInt(document.getElementById(`input-${lvl}`).value) || 0);
-            });
-            const haveStones = Math.max(0, parseInt(document.getElementById('input-stone').value) || 0);
-
-            const targetLevel = document.getElementById('target-level').value;
-            const targetCount = Math.max(1, parseInt(document.getElementById('target-count').value) || 1);
-
-            // 更新提示的比率文本 (纯文本干净格式)
-            const starPerMoon = ratio;
-            const starPerSun = Math.pow(ratio, 2);
-            const starPerS = Math.pow(ratio, 3);
-            const starPerSS = Math.pow(ratio, 4);
-            document.getElementById('rate-info').innerText = 
-                `1月亮 = ${starPerMoon}星 | 1太阳 = ${starPerSun}星 | 1S级 = ${starPerS}星 | 1SS级 = ${starPerSS}星`;
-
-            // -------------------------------------------------------------
-            // 功能一：全量向上最大化合成推导（包含理论与受限实际）
-            // -------------------------------------------------------------
-            let starFromBottom = inventory.star;
-            
-            // 1.1 计算每层理论合成的新增数量与余数
-            let newMoonCreated = Math.floor(starFromBottom / ratio);
-            let remStar = starFromBottom % ratio;
-
-            let totalMoonAvailable = inventory.moon + newMoonCreated;
-            let newSunCreated = Math.floor(totalMoonAvailable / ratio);
-            let remMoon = totalMoonAvailable % ratio;
-
-            let totalSunAvailable = inventory.sun + newSunCreated;
-            let newSCreated = Math.floor(totalSunAvailable / ratio);
-            let remSun = totalSunAvailable % ratio;
-
-            let totalSAvailable = inventory.srank + newSCreated;
-            let newSSCreated = Math.floor(totalSAvailable / ratio);
-            let remS = totalSAvailable % ratio;
-
-            let finalSS = inventory.ssrank + newSSCreated;
-
-            // 1.2 计算理论最大合成路径所需要的总进阶石
-            const stonesForMoon = newMoonCreated * STONE_COSTS.moon;
-            const stonesForSun = newSunCreated * STONE_COSTS.sun;
-            const stonesForS = newSCreated * STONE_COSTS.srank;
-            const stonesForSS = newSSCreated * STONE_COSTS.ssrank;
-
-            const totalStonesNeededTheoretical = stonesForMoon + stonesForSun + stonesForS + stonesForSS;
-
-            // 渲染理论最大合成结果
-            document.getElementById('res-synth-ssrank').innerText = finalSS;
-            document.getElementById('res-synth-srank').innerText = remS;
-            document.getElementById('res-synth-sun').innerText = remSun;
-            document.getElementById('res-synth-moon').innerText = remMoon;
-            document.getElementById('res-synth-star').innerText = remStar;
-
-            document.getElementById('res-synth-need-stones').innerText = `${totalStonesNeededTheoretical.toLocaleString()} 个`;
-            document.getElementById('res-synth-have-stones').innerText = `${haveStones.toLocaleString()} 个`;
-
-            // 进阶石状态对比展示
-            const stoneCard = document.getElementById('stone-status-card');
-            const stoneTitle = document.getElementById('stone-status-title');
-            const stoneDesc = document.getElementById('stone-status-desc');
-            const limitedBox = document.getElementById('limited-synth-box');
-
-            if (haveStones >= totalStonesNeededTheoretical) {
-                stoneCard.className = "p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/30 text-xs flex flex-col justify-center";
-                stoneTitle.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i><span class="text-emerald-300">进阶石储备充足</span>`;
-                stoneDesc.innerText = `完全满足理论合成（余 ${haveStones - totalStonesNeededTheoretical} 石）`;
-                limitedBox.classList.add('hidden');
-            } else {
-                const stoneGap = totalStonesNeededTheoretical - haveStones;
-                stoneCard.className = "p-3 rounded-xl bg-red-950/40 border border-red-500/30 text-xs flex flex-col justify-center";
-                stoneTitle.innerHTML = `<i class="fa-solid fa-circle-xmark text-red-400"></i><span class="text-red-300">进阶石短缺 ${stoneGap} 个</span>`;
-                stoneDesc.innerText = `需 ${totalStonesNeededTheoretical} 个，还差 ${stoneGap} 个`;
-
-                // 模拟在“有限进阶石”约束下的按优先级合成 (低阶升高阶优先)
-                limitedBox.classList.remove('hidden');
-                let budgetStones = haveStones;
-
-                let actNewMoon = Math.min(newMoonCreated, Math.floor(budgetStones / STONE_COSTS.moon));
-                budgetStones -= actNewMoon * STONE_COSTS.moon;
-
-                let actTotalMoon = inventory.moon + actNewMoon;
-                let actPossibleSun = Math.floor(actTotalMoon / ratio);
-                let actNewSun = Math.min(actPossibleSun, Math.floor(budgetStones / STONE_COSTS.sun));
-                budgetStones -= actNewSun * STONE_COSTS.sun;
-
-                let actTotalSun = inventory.sun + actNewSun;
-                let actPossibleS = Math.floor(actTotalSun / ratio);
-                let actNewS = Math.min(actPossibleS, Math.floor(budgetStones / STONE_COSTS.srank));
-                budgetStones -= actNewS * STONE_COSTS.srank;
-
-                let actTotalS = inventory.srank + actNewS;
-                let actPossibleSS = Math.floor(actTotalS / ratio);
-                let actNewSS = Math.min(actPossibleSS, Math.floor(budgetStones / STONE_COSTS.ssrank));
-
-                let actFinalSS = inventory.ssrank + actNewSS;
-
-                document.getElementById('limited-synth-text').innerText = 
-                    `在已有 ${haveStones} 个进阶石限制下，最高可得到 ${actFinalSS} 个 SS级将领。`;
+                ctx.beginPath();
+                ctx.arc(cx + 18, cy - 12, 16, 0, Math.PI * 1.5);
+                ctx.stroke();
             }
 
-            // 总折算星星数
-            let totalStarsHave = 0;
-            LEVELS.forEach(lvl => {
-                totalStarsHave += inventory[lvl] * getStarEquivalent(lvl, ratio);
+            // Gold diamond accents along top/bottom
+            ctx.fillStyle = '#f8d264';
+            for (let x = 32; x < 1000; x += 48) {
+                ctx.beginPath();
+                ctx.moveTo(x, 8); ctx.lineTo(x + 10, 18); ctx.lineTo(x, 28); ctx.lineTo(x - 10, 18);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(x, 228); ctx.lineTo(x + 10, 238); ctx.lineTo(x, 248); ctx.lineTo(x - 10, 238);
+                ctx.fill();
+            }
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        // 3. Golden Glazed Imperial Roof Tiles (黃色琉璃瓦)
+        function createGlazedTileTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 512;
+            const ctx = c.getContext('2d');
+
+            const tileCols = 16;
+            const colW = 512 / tileCols;
+            for (let i = 0; i < tileCols; i++) {
+                const grad = ctx.createLinearGradient(i * colW, 0, (i + 1) * colW, 0);
+                grad.addColorStop(0.0, '#9c6608');
+                grad.addColorStop(0.3, '#e5a91a');
+                grad.addColorStop(0.55, '#ffd452');
+                grad.addColorStop(0.85, '#c98810');
+                grad.addColorStop(1.0, '#7a4d04');
+                ctx.fillStyle = grad;
+                ctx.fillRect(i * colW, 0, colW, 512);
+            }
+
+            // Horizontal tile overlaps
+            ctx.strokeStyle = 'rgba(90, 50, 5, 0.45)';
+            ctx.lineWidth = 3;
+            for (let y = 0; y < 512; y += 32) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(512, y);
+                ctx.stroke();
+            }
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(3, 2);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
+
+        // 4. Imperial Plaque 「御櫻亭」 (匾額)
+        function createPlaqueTexture() {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 220;
+            const ctx = c.getContext('2d');
+
+            // Deep imperial indigo-blue lacquer background
+            ctx.fillStyle = '#0d1b3e';
+            ctx.fillRect(0, 0, 512, 220);
+
+            // Ornate double gold frame
+            ctx.strokeStyle = '#f5c242';
+            ctx.lineWidth = 14;
+            ctx.strokeRect(10, 10, 492, 200);
+            ctx.lineWidth = 4;
+            ctx.strokeRect(28, 28, 456, 164);
+
+            // Corner gold flourishes
+            ctx.fillStyle = '#ffd166';
+            [[36, 36], [476, 36], [36, 184], [476, 184]].forEach(([x, y]) => {
+                ctx.beginPath();
+                ctx.arc(x, y, 8, 0, Math.PI * 2);
+                ctx.fill();
             });
-            document.getElementById('res-total-stars').innerText = `${totalStarsHave.toLocaleString()} 个`;
 
-            // -------------------------------------------------------------
-            // 功能二：指定目标将领与进阶石缺口计算
-            // -------------------------------------------------------------
-            const singleTargetStars = getStarEquivalent(targetLevel, ratio);
-            const totalTargetStarsNeeded = singleTargetStars * targetCount;
+            // Gold Calligraphy 「御櫻亭」
+            ctx.fillStyle = '#ffdf73';
+            ctx.shadowColor = 'rgba(0,0,0,0.65)';
+            ctx.shadowBlur = 8;
+            ctx.font = 'bold 96px "Noto Serif TC", serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('御 櫻 亭', 256, 114);
 
-            // 目标的进阶石计算：需要考虑目标直接合成路径上的消耗
-            const singleTargetStoneCost = getStonesNeededForSingleTarget(targetLevel, ratio);
-            const totalTargetStonesNeeded = singleTargetStoneCost * targetCount;
+            const tex = new THREE.CanvasTexture(c);
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+        }
 
-            document.getElementById('res-target-need-stars').innerText = `${totalTargetStarsNeeded.toLocaleString()}`;
-            document.getElementById('res-target-need-stones').innerText = `${totalTargetStonesNeeded.toLocaleString()}`;
+        // =========================================================================
+        // Initialization
+        // =========================================================================
+        function init() {
+            const container = document.getElementById('canvas-container');
+            const atmo = ATMOSPHERES[currentAtmoKey];
 
-            const statusBanner = document.getElementById('status-banner');
-            const statusIcon = document.getElementById('status-icon');
-            const statusTitle = document.getElementById('status-title');
-            const statusDesc = document.getElementById('status-desc');
-            const gapBox = document.getElementById('gap-suggestion-box');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(atmo.bg);
+            scene.fog = new THREE.FogExp2(atmo.fog, atmo.fogDensity);
 
-            const starDeficit = Math.max(0, totalTargetStarsNeeded - totalStarsHave);
-            const stoneDeficit = Math.max(0, totalTargetStonesNeeded - haveStones);
+            camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.4, 420);
+            camera.position.copy(CAM_PRESETS.overview.pos);
 
-            document.getElementById('res-gap-stars-summary').innerText = starDeficit > 0 ? `${starDeficit.toLocaleString()}个` : '足够';
-            document.getElementById('res-gap-stones-summary').innerText = stoneDeficit > 0 ? `${stoneDeficit.toLocaleString()}个` : '足够';
+            renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            renderer.shadowMap.enabled = true;
+            renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            renderer.toneMapping = THREE.ACESFilmicToneMapping;
+            renderer.toneMappingExposure = 1.1;
+            container.appendChild(renderer.domElement);
 
-            if (starDeficit === 0 && stoneDeficit === 0) {
-                // 将领和进阶石都完全足够
-                statusBanner.className = "p-4 rounded-xl bg-emerald-950/60 border border-emerald-500/40 flex items-center gap-3 relative z-10";
-                statusIcon.innerText = "🎉";
-                statusTitle.className = "font-bold text-sm text-emerald-300";
-                statusTitle.innerText = "恭喜！将领与进阶石均完全满足目标要求";
-                statusDesc.innerText = `拥有折算 ${totalStarsHave} 颗星 (需 ${totalTargetStarsNeeded})，进阶石 ${haveStones} 个 (需 ${totalTargetStonesNeeded})。`;
+            controls = new OrbitControls(camera, renderer.domElement);
+            controls.target.copy(CAM_PRESETS.overview.target);
+            controls.enableDamping = true;
+            controls.dampingFactor = 0.055;
+            controls.maxPolarAngle = Math.PI / 2 - 0.03;
+            controls.minPolarAngle = 0.1;
+            controls.minDistance = 7;
+            controls.maxDistance = 95;
+            controls.autoRotateSpeed = 0.5;
 
-                document.getElementById('gap-star').innerText = "0 个";
-                document.getElementById('gap-moon').innerText = "0 个";
-                document.getElementById('gap-sun').innerText = "0 个";
-                document.getElementById('gap-srank').innerText = "0 个";
-                gapBox.classList.add('opacity-40');
-            } else {
-                // 存在将领或进阶石缺口
-                gapBox.classList.remove('opacity-40');
-                statusBanner.className = "p-4 rounded-xl bg-red-950/50 border border-red-500/40 flex items-center gap-3 relative z-10";
-                statusIcon.innerText = "⚠️";
-                statusTitle.className = "font-bold text-sm text-red-300";
+            // Build Scene Components
+            setupLights();
+            buildSkyAndMist();
+            buildLake();
+            buildForbiddenCityPavilion();
+            buildWhiteMarbleArchBridge();
+            buildShoreBank();
+            buildSakuraMountainAndWaterfall();
+            buildLotusField();
+            buildInitialRiverLanterns();
+            buildMassiveFallingSakura();
 
-                let promptMsg = [];
-                if (starDeficit > 0) promptMsg.push(`尚缺 ${starDeficit.toLocaleString()} 基础星星将领`);
-                if (stoneDeficit > 0) promptMsg.push(`尚缺 ${stoneDeficit.toLocaleString()} 个进阶石`);
+            setupEvents();
+            setupUI();
 
-                statusTitle.innerText = promptMsg.join('；');
-                statusDesc.innerText = `目前将领进度: ${((totalStarsHave/totalTargetStarsNeeded)*100).toFixed(1)}% | 进阶石进度: ${((haveStones/Math.max(1, totalTargetStonesNeeded))*100).toFixed(1)}%`;
+            animate();
+        }
 
-                // 计算将领层面补充建议
-                const gapStarNeeded = starDeficit;
-                const gapMoonNeeded = Math.ceil(starDeficit / getStarEquivalent('moon', ratio));
-                const gapSunNeeded = Math.ceil(starDeficit / getStarEquivalent('sun', ratio));
-                const gapSNeeded = Math.ceil(starDeficit / getStarEquivalent('srank', ratio));
+        // =========================================================================
+        // Lighting
+        // =========================================================================
+        function setupLights() {
+            const a = ATMOSPHERES[currentAtmoKey];
 
-                document.getElementById('gap-star').innerText = `${gapStarNeeded.toLocaleString()} 个`;
-                document.getElementById('gap-moon').innerText = `${gapMoonNeeded.toLocaleString()} 个`;
-                document.getElementById('gap-sun').innerText = `${gapSunNeeded.toLocaleString()} 个`;
+            ambientLight = new THREE.AmbientLight(a.ambient, a.ambientInt);
+            scene.add(ambientLight);
 
-                const sRankContainer = document.getElementById('gap-srank-container');
-                if (targetLevel === 'ssrank') {
-                    sRankContainer.style.display = 'block';
-                    document.getElementById('gap-srank').innerText = `${gapSNeeded.toLocaleString()} 个`;
-                } else {
-                    sRankContainer.style.display = 'none';
+            hemiLight = new THREE.HemisphereLight(a.hemiSky, a.hemiGround, a.hemiInt);
+            scene.add(hemiLight);
+
+            dirLight = new THREE.DirectionalLight(a.dirColor, a.dirInt);
+            dirLight.position.set(...a.dirPos);
+            dirLight.castShadow = true;
+            dirLight.shadow.mapSize.width = 2048;
+            dirLight.shadow.mapSize.height = 2048;
+            dirLight.shadow.camera.near = 5;
+            dirLight.shadow.camera.far = 160;
+            const d = 38;
+            dirLight.shadow.camera.left = -d;
+            dirLight.shadow.camera.right = d;
+            dirLight.shadow.camera.top = d;
+            dirLight.shadow.camera.bottom = -d;
+            dirLight.shadow.bias = -0.0005;
+            scene.add(dirLight);
+        }
+
+        // =========================================================================
+        // Sky: Moon/Sun, Stars & Drifting Mist Clouds
+        // =========================================================================
+        function buildSkyAndMist() {
+            const a = ATMOSPHERES[currentAtmoKey];
+
+            moonGroup = new THREE.Group();
+            moonGroup.position.set(...a.moonPos);
+
+            moonMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(6.5, 32, 32),
+                new THREE.MeshBasicMaterial({ color: a.moonColor, fog: false })
+            );
+            moonGroup.add(moonMesh);
+
+            moonHalo = new THREE.Mesh(
+                new THREE.SphereGeometry(10.5, 24, 24),
+                new THREE.MeshBasicMaterial({ color: a.moonColor, transparent: true, opacity: 0.16, fog: false })
+            );
+            moonGroup.add(moonHalo);
+            scene.add(moonGroup);
+
+            // Stars
+            const starCount = 550;
+            const starPos = new Float32Array(starCount * 3);
+            for (let i = 0; i < starCount; i++) {
+                const theta = Math.random() * Math.PI * 2;
+                const phi = Math.random() * Math.PI * 0.44;
+                const r = 160 + Math.random() * 50;
+                starPos[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+                starPos[i * 3 + 1] = r * Math.cos(phi) + 12;
+                starPos[i * 3 + 2] = r * Math.sin(phi) * Math.sin(theta);
+            }
+            const starGeo = new THREE.BufferGeometry();
+            starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
+            starsPoints = new THREE.Points(starGeo, new THREE.PointsMaterial({
+                color: 0xfff8e7, size: 0.85, transparent: true, opacity: a.starsOpacity, fog: false
+            }));
+            scene.add(starsPoints);
+
+            // Drifting Mist Clouds
+            cloudsGroup = new THREE.Group();
+            const cloudMat = new THREE.MeshLambertMaterial({
+                color: a.cloudColor, transparent: true, opacity: a.cloudOpacity, depthWrite: false
+            });
+            for (let i = 0; i < 16; i++) {
+                const cluster = new THREE.Group();
+                for (let j = 0; j < 4; j++) {
+                    const g = new THREE.SphereGeometry(3.2 + Math.random() * 3, 12, 10);
+                    g.scale(2.6, 0.38, 1.2);
+                    const m = new THREE.Mesh(g, cloudMat);
+                    m.position.set((j - 1.5) * 4.8, (Math.random() - 0.5) * 1.1, (Math.random() - 0.5) * 2.5);
+                    cluster.add(m);
+                }
+                const angle = Math.random() * Math.PI * 2;
+                const dist = 42 + Math.random() * 65;
+                cluster.position.set(Math.cos(angle) * dist, 14 + Math.random() * 18, Math.sin(angle) * dist);
+                cluster.userData = { speed: 0.012 + Math.random() * 0.018, angle, dist };
+                cloudsGroup.add(cluster);
+            }
+            scene.add(cloudsGroup);
+        }
+
+        // =========================================================================
+        // Shimmering Reflective Lake
+        // =========================================================================
+        function buildLake() {
+            const a = ATMOSPHERES[currentAtmoKey];
+            waterGeo = new THREE.PlaneGeometry(280, 280, 76, 76);
+            waterGeo.rotateX(-Math.PI / 2);
+
+            const pos = waterGeo.attributes.position;
+            waterBaseY = new Float32Array(pos.count);
+            for (let i = 0; i < pos.count; i++) waterBaseY[i] = pos.getY(i);
+
+            waterMesh = new THREE.Mesh(waterGeo, new THREE.MeshPhongMaterial({
+                color: a.waterColor,
+                emissive: a.waterEmissive,
+                specular: 0xaaccff,
+                shininess: 110,
+                transparent: true,
+                opacity: 0.94
+            }));
+            waterMesh.receiveShadow = true;
+            scene.add(waterMesh);
+        }
+
+        // =========================================================================
+        // 1. FORBIDDEN CITY STYLE IMPERIAL PAVILION (故宮級精細細節御亭)
+        // =========================================================================
+        function buildForbiddenCityPavilion() {
+            const marbleTex = createMarbleTexture();
+            const hexiTex = createHexiPaintingTexture();
+            const tileTex = createGlazedTileTexture();
+            const plaqueTex = createPlaqueTexture();
+
+            const marbleMat = new THREE.MeshStandardMaterial({ map: marbleTex, color: 0xf4f3ee, roughness: 0.45, metalness: 0.05 });
+            const vermilionMat = new THREE.MeshStandardMaterial({ color: 0x9e181d, roughness: 0.32, metalness: 0.08 });
+            const darkWoodMat = new THREE.MeshStandardMaterial({ color: 0x381f1a, roughness: 0.6 });
+            const hexiMat = new THREE.MeshStandardMaterial({ map: hexiTex, roughness: 0.45 });
+            const goldMat = new THREE.MeshStandardMaterial({ color: 0xe6b43c, roughness: 0.25, metalness: 0.82 });
+            const jadeMat = new THREE.MeshStandardMaterial({ color: 0x176b5b, roughness: 0.45 });
+            const cyanMat = new THREE.MeshStandardMaterial({ color: 0x164a7a, roughness: 0.45 });
+            const roofTileMat = new THREE.MeshStandardMaterial({
+                map: tileTex, color: 0xffd152, roughness: 0.28, metalness: 0.22
+            });
+
+            const root = new THREE.Group();
+
+            // --- A. Natural Island Base ---
+            const rockMat = new THREE.MeshStandardMaterial({ color: 0x454e54, roughness: 0.9, flatShading: true });
+            const islandRock = new THREE.Mesh(new THREE.DodecahedronGeometry(8.2, 1), rockMat);
+            islandRock.scale.set(1.18, 0.3, 1.18);
+            islandRock.position.y = -0.45;
+            islandRock.receiveShadow = true;
+            root.add(islandRock);
+
+            // --- B. White Marble Sumeru Pedestal (漢白玉須彌座台基) ---
+            // Lower plinth
+            const tier1 = new THREE.Mesh(new THREE.CylinderGeometry(7.2, 7.6, 0.75, 8), marbleMat);
+            tier1.position.y = 0.38;
+            tier1.rotation.y = Math.PI / 8;
+            tier1.receiveShadow = true; tier1.castShadow = true;
+            root.add(tier1);
+
+            // Sumeru indented waist (束腰)
+            const waist = new THREE.Mesh(new THREE.CylinderGeometry(6.75, 6.75, 0.55, 8), marbleMat);
+            waist.position.y = 1.02;
+            waist.rotation.y = Math.PI / 8;
+            waist.castShadow = true;
+            root.add(waist);
+
+            // Upper lotus cornice (上枋)
+            const tier2 = new THREE.Mesh(new THREE.CylinderGeometry(7.05, 6.85, 0.42, 8), marbleMat);
+            tier2.position.y = 1.5;
+            tier2.rotation.y = Math.PI / 8;
+            tier2.receiveShadow = true; tier2.castShadow = true;
+            root.add(tier2);
+
+            // Inner elevated marble floor
+            const innerFloor = new THREE.Mesh(new THREE.CylinderGeometry(5.35, 5.55, 0.3, 8), marbleMat);
+            innerFloor.position.y = 1.85;
+            innerFloor.rotation.y = Math.PI / 8;
+            innerFloor.receiveShadow = true;
+            root.add(innerFloor);
+
+            // --- C. Carved White Marble Balustrades (漢白玉欄杆) & Dragon Waterspouts (螭首) ---
+            const balR = 6.75;
+            const corners = [];
+            for (let i = 0; i < 8; i++) {
+                const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+                corners.push(new THREE.Vector3(Math.cos(a) * balR, 1.72, Math.sin(a) * balR));
+
+                // Corner Marble Post (望柱) with Lotus Bud Top
+                const post = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.05, 0.28), marbleMat);
+                post.position.set(Math.cos(a) * balR, 2.24, Math.sin(a) * balR);
+                post.rotation.y = -a;
+                post.castShadow = true;
+                root.add(post);
+
+                const lotusBud = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.28, 8), marbleMat);
+                lotusBud.position.set(Math.cos(a) * balR, 2.9, Math.sin(a) * balR);
+                root.add(lotusBud);
+
+                // Projecting Carved Dragon-Head Waterspout (螭首) at each corner
+                const spoutGroup = new THREE.Group();
+                spoutGroup.position.set(Math.cos(a) * (balR + 0.15), 1.52, Math.sin(a) * (balR + 0.15));
+                spoutGroup.rotation.y = -a + Math.PI / 2;
+                const neck = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.22, 0.72), marbleMat);
+                neck.position.z = 0.32;
+                spoutGroup.add(neck);
+                const head = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.34), marbleMat);
+                head.position.set(0, 0.05, 0.72);
+                spoutGroup.add(head);
+                root.add(spoutGroup);
+            }
+
+            // Marble Balustrade Panels between corners (leave entrance facing bridge +X open)
+            for (let i = 0; i < 8; i++) {
+                const c1 = corners[i];
+                const c2 = corners[(i + 1) % 8];
+                const mid = c1.clone().add(c2).multiplyScalar(0.5);
+                if (mid.x > 5.5 && Math.abs(mid.z) < 2.2) continue; // Entrance to bridge
+
+                const len = c1.distanceTo(c2) - 0.24;
+                const rotY = Math.atan2(c2.x - c1.x, c2.z - c1.z);
+
+                const panel = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.72, len), marbleMat);
+                panel.position.set(mid.x, 2.12, mid.z);
+                panel.rotation.y = rotY;
+                panel.castShadow = true;
+                root.add(panel);
+
+                const railTop = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, len), marbleMat);
+                railTop.position.set(mid.x, 2.54, mid.z);
+                railTop.rotation.y = rotY;
+                root.add(railTop);
+            }
+
+            // Stone Steps leading down to the Arched Bridge (+X)
+            for (let s = 0; s < 5; s++) {
+                const step = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.22, 2.8), marbleMat);
+                step.position.set(6.5 + s * 0.42, 1.68 - s * 0.22, 0);
+                step.receiveShadow = true;
+                root.add(step);
+            }
+
+            // --- D. Pavilion Structure (y = 2.0 base) ---
+            const pav = new THREE.Group();
+            pav.position.y = 2.0;
+            root.add(pav);
+
+            const colR = 4.65;
+            const colH = 4.5;
+            const colPos = [];
+
+            // 8 Glossy Vermilion Pillars + Stone Drum Bases (鼓鏡式柱礎) + Gold Rings
+            for (let i = 0; i < 8; i++) {
+                const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+                const px = Math.cos(a) * colR;
+                const pz = Math.sin(a) * colR;
+                colPos.push(new THREE.Vector3(px, 0, pz));
+
+                const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.4, 0.34, 16), marbleMat);
+                drum.position.set(px, 0.17, pz);
+                pav.add(drum);
+
+                const goldRing = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.035, 8, 16), goldMat);
+                goldRing.rotation.x = Math.PI / 2;
+                goldRing.position.set(px, 0.36, pz);
+                pav.add(goldRing);
+
+                const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.23, colH, 16), vermilionMat);
+                pillar.position.set(px, colH / 2 + 0.18, pz);
+                pillar.castShadow = true;
+                pillar.receiveShadow = true;
+                pav.add(pillar);
+            }
+
+            // Ornate Palace Benches (美人靠) & Lattice Railings around 7 sides
+            for (let i = 0; i < 8; i++) {
+                const p1 = colPos[i];
+                const p2 = colPos[(i + 1) % 8];
+                const mid = p1.clone().add(p2).multiplyScalar(0.5);
+                if (mid.x > 3.5 && Math.abs(mid.z) < 1.8) continue;
+
+                const len = p1.distanceTo(p2) - 0.32;
+                const rotY = Math.atan2(p2.x - p1.x, p2.z - p1.z);
+
+                const railGroup = new THREE.Group();
+                railGroup.position.set(mid.x, 0, mid.z);
+                railGroup.rotation.y = rotY;
+
+                const bench = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.09, len), darkWoodMat);
+                bench.position.y = 0.56;
+                railGroup.add(bench);
+
+                const topBar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, len), vermilionMat);
+                topBar.position.y = 1.18;
+                railGroup.add(topBar);
+
+                // Lattice balusters
+                for (let b = 0; b < 7; b++) {
+                    const offset = -len / 2 + (b + 0.5) * (len / 7);
+                    const bar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.62, 0.05), vermilionMat);
+                    bar.position.set(0, 0.87, offset);
+                    railGroup.add(bar);
+                }
+                pav.add(railGroup);
+            }
+
+            // --- E. Hexi Painted Beams (和璽彩畫額枋) & Multi-Tiered 3D Dougong Brackets (斗拱) ---
+            function buildBeamsAndDougong(yLevel, radius, scaleFactor = 1.0) {
+                const ringGroup = new THREE.Group();
+                ringGroup.position.y = yLevel;
+
+                for (let i = 0; i < 8; i++) {
+                    const a1 = (i / 8) * Math.PI * 2 + Math.PI / 8;
+                    const a2 = ((i + 1) / 8) * Math.PI * 2 + Math.PI / 8;
+                    const p1 = new THREE.Vector3(Math.cos(a1) * radius, 0, Math.sin(a1) * radius);
+                    const p2 = new THREE.Vector3(Math.cos(a2) * radius, 0, Math.sin(a2) * radius);
+                    const mid = p1.clone().add(p2).multiplyScalar(0.5);
+                    const len = p1.distanceTo(p2);
+                    const rotY = Math.atan2(p2.x - p1.x, p2.z - p1.z);
+
+                    // Hexi Painted Beam (額枋)
+                    const beam = new THREE.Mesh(new THREE.BoxGeometry(0.32 * scaleFactor, 0.52 * scaleFactor, len), hexiMat);
+                    beam.position.set(mid.x, 0, mid.z);
+                    beam.rotation.y = rotY;
+                    ringGroup.add(beam);
+
+                    // 3D Dougong Bracket Clusters (斗拱) along each beam (3 per side)
+                    for (let d = -1; d <= 1; d++) {
+                        const dg = new THREE.Group();
+                        const frac = 0.5 + d * 0.32;
+                        const dp = p1.clone().lerp(p2, frac);
+                        dg.position.set(dp.x, 0.34 * scaleFactor, dp.z);
+                        dg.rotation.y = rotY;
+
+                        // Tier 1: Red Dou (坐斗)
+                        const dou = new THREE.Mesh(new THREE.BoxGeometry(0.24 * scaleFactor, 0.16 * scaleFactor, 0.24 * scaleFactor), vermilionMat);
+                        dg.add(dou);
+
+                        // Tier 2: Jade Green Gong (翹/昂)
+                        const gong1 = new THREE.Mesh(new THREE.BoxGeometry(0.46 * scaleFactor, 0.13 * scaleFactor, 0.16 * scaleFactor), jadeMat);
+                        gong1.position.y = 0.14 * scaleFactor;
+                        dg.add(gong1);
+
+                        // Tier 3: Cyan Gong + Gold Accent
+                        const gong2 = new THREE.Mesh(new THREE.BoxGeometry(0.66 * scaleFactor, 0.12 * scaleFactor, 0.18 * scaleFactor), cyanMat);
+                        gong2.position.y = 0.27 * scaleFactor;
+                        dg.add(gong2);
+
+                        const goldCap = new THREE.Mesh(new THREE.BoxGeometry(0.76 * scaleFactor, 0.08 * scaleFactor, 0.22 * scaleFactor), goldMat);
+                        goldCap.position.y = 0.37 * scaleFactor;
+                        dg.add(goldCap);
+
+                        ringGroup.add(dg);
+                    }
+                }
+                pav.add(ringGroup);
+            }
+
+            buildBeamsAndDougong(colH - 0.1, colR, 1.0);
+
+            // --- F. Golden Glazed Tile Double Roof (黃色琉璃瓦重簷飛簷) & Ridge Beasts (脊獸) ---
+            function createImperialOctagonRoof(yBase, bottomR, topR, height, isUpper) {
+                const roofGroup = new THREE.Group();
+                roofGroup.position.y = yBase;
+
+                // Concave Octagonal Roof Geometry
+                const geo = new THREE.ConeGeometry(bottomR, height, 8, 6, true);
+                const pos = geo.attributes.position;
+                for (let i = 0; i < pos.count; i++) {
+                    const vx = pos.getX(i);
+                    const vy = pos.getY(i);
+                    const vz = pos.getZ(i);
+                    const normY = (vy + height / 2) / height;
+                    const curve = Math.pow(1 - normY, 1.65);
+                    const targetR = topR + (bottomR - topR) * curve;
+                    const dist = Math.hypot(vx, vz);
+                    if (dist > 0.01) {
+                        pos.setX(i, (vx / dist) * targetR);
+                        pos.setZ(i, (vz / dist) * targetR);
+                    }
+                    // Dramatic upturned flying eaves at bottom
+                    if (normY < 0.18) {
+                        pos.setY(i, vy + 0.42 * (1 - normY / 0.18));
+                    }
+                }
+                geo.computeVertexNormals();
+
+                const roofMesh = new THREE.Mesh(geo, roofTileMat);
+                roofMesh.position.y = height / 2;
+                roofMesh.rotation.y = Math.PI / 8;
+                roofMesh.castShadow = true;
+                roofMesh.receiveShadow = true;
+                roofGroup.add(roofMesh);
+
+                // Underside painted ceiling
+                const under = new THREE.Mesh(new THREE.CylinderGeometry(topR * 0.95, bottomR * 0.95, 0.18, 8), darkWoodMat);
+                under.position.y = 0.08;
+                under.rotation.y = Math.PI / 8;
+                roofGroup.add(under);
+
+                // 8 Sloping 3D Ridge Ribs (垂脊), Sculpted Ridge Beasts (仙人走獸), & Hanging Wind Bells (風鈴)
+                for (let i = 0; i < 8; i++) {
+                    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+                    const cosA = Math.cos(a), sinA = Math.sin(a);
+
+                    // Curved ridge rib made of segments
+                    const ridgePts = [];
+                    for (let s = 0; s <= 6; s++) {
+                        const t = s / 6;
+                        const r = topR + (bottomR + 0.35 - topR) * Math.pow(t, 1.5);
+                        const y = height * (1 - t) + (t > 0.82 ? (t - 0.82) * 2.2 : 0);
+                        ridgePts.push(new THREE.Vector3(cosA * r, y, sinA * r));
+                    }
+                    const ridgeCurve = new THREE.CatmullRomCurve3(ridgePts);
+                    const ridgeTube = new THREE.Mesh(
+                        new THREE.TubeGeometry(ridgeCurve, 12, 0.11, 6, false),
+                        goldMat
+                    );
+                    roofGroup.add(ridgeTube);
+
+                    // Miniature Imperial Ridge Beasts (脊獸 / 仙人走獸) lined up near the upturned corner
+                    const beastCount = isUpper ? 5 : 4;
+                    for (let b = 0; b < beastCount; b++) {
+                        const t = 0.62 + b * 0.085;
+                        const pt = ridgeCurve.getPoint(t);
+                        const beast = new THREE.Mesh(
+                            new THREE.ConeGeometry(0.085, 0.24 + (b === beastCount - 1 ? 0.1 : 0), 5),
+                            goldMat
+                        );
+                        beast.position.set(pt.x, pt.y + 0.14, pt.z);
+                        roofGroup.add(beast);
+                    }
+
+                    // Hanging Brass Wind Bell (風鈴) at each upturned corner tip
+                    const tipPt = ridgeCurve.getPoint(1.0);
+                    const bellGroup = new THREE.Group();
+                    bellGroup.position.set(tipPt.x, tipPt.y - 0.08, tipPt.z);
+                    const bell = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.2, 8), goldMat);
+                    bell.position.y = -0.18;
+                    bellGroup.add(bell);
+                    bellGroup.userData = { phase: i * 0.9 + (isUpper ? 2 : 0) };
+                    windBells.push(bellGroup);
+                    roofGroup.add(bellGroup);
+                }
+
+                return roofGroup;
+            }
+
+            // Lower Eave Tier
+            const lowerRoof = createImperialOctagonRoof(colH + 0.55, 6.8, 3.6, 2.55, false);
+            pav.add(lowerRoof);
+
+            // Upper Clerestory Neck (重簷平座) with Vermilion Lattice & Upper Dougong
+            const neck = new THREE.Mesh(new THREE.CylinderGeometry(3.45, 3.6, 1.35, 8), vermilionMat);
+            neck.position.y = colH + 3.0;
+            neck.rotation.y = Math.PI / 8;
+            pav.add(neck);
+
+            buildBeamsAndDougong(colH + 3.45, 3.55, 0.78);
+
+            // Upper Eave Tier
+            const upperRoof = createImperialOctagonRoof(colH + 3.95, 5.15, 0.12, 3.15, true);
+            pav.add(upperRoof);
+
+            // Gilded Lotus-Flame Finial (鎏金寶頂)
+            const finialY = colH + 7.1;
+            const fBase = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.62, 0.45, 16), goldMat);
+            fBase.position.y = finialY;
+            pav.add(fBase);
+            const fOrb = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 16), goldMat);
+            fOrb.position.y = finialY + 0.45;
+            pav.add(fOrb);
+            const fSpire = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.95, 12), goldMat);
+            fSpire.position.y = finialY + 1.1;
+            pav.add(fSpire);
+
+            // --- G. Imperial Plaque 「御櫻亭」 (匾額) ---
+            const plaqueMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(2.15, 0.92, 0.12),
+                [
+                    goldMat, goldMat, goldMat, goldMat,
+                    new THREE.MeshStandardMaterial({ map: plaqueTex, roughness: 0.35 }),
+                    darkWoodMat
+                ]
+            );
+            // Facing front-right toward the camera & bridge
+            plaqueMesh.position.set(2.8, colH + 3.05, 2.8);
+            plaqueMesh.rotation.y = Math.PI / 4;
+            pav.add(plaqueMesh);
+
+            // --- H. Hexagonal Palace Lanterns (六角宮燈) ---
+            const lanternGlowMat = new THREE.MeshStandardMaterial({
+                color: 0xffd166,
+                emissive: 0xff6b2b,
+                emissiveIntensity: 1.8,
+                roughness: 0.3
+            });
+
+            for (let i = 0; i < 8; i++) {
+                const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+                const lg = new THREE.Group();
+                lg.position.set(Math.cos(a) * 5.65, colH + 0.62, Math.sin(a) * 5.65);
+
+                const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.65), goldMat);
+                cord.position.y = -0.32;
+                lg.add(cord);
+
+                const body = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.56, 6), lanternGlowMat);
+                body.position.y = -0.88;
+                lg.add(body);
+
+                const capT = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.2, 6), goldMat);
+                capT.position.y = -0.54;
+                lg.add(capT);
+
+                const capB = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.14, 0.1, 6), goldMat);
+                capB.position.y = -1.2;
+                lg.add(capB);
+
+                const tassel = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.06, 0.42, 6), vermilionMat);
+                tassel.position.y = -1.45;
+                lg.add(tassel);
+
+                let pLight = null;
+                if (i % 2 === 0) {
+                    pLight = new THREE.PointLight(0xff8c3b, ATMOSPHERES[currentAtmoKey].lanternInt, 16, 1.7);
+                    pLight.position.y = -0.9;
+                    lg.add(pLight);
+                }
+
+                lg.userData = { phase: i * 0.85, light: pLight };
+                palaceLanterns.push(lg);
+                pav.add(lg);
+            }
+
+            // Warm Golden Interior Light
+            const innerLight = new THREE.PointLight(0xffaa4c, 1.8, 18, 1.5);
+            innerLight.position.set(0, 3.2, 0);
+            pav.add(innerLight);
+
+            scene.add(root);
+        }
+
+        // =========================================================================
+        // White Marble Arch Bridge (漢白玉石拱橋)
+        // =========================================================================
+        function buildWhiteMarbleArchBridge() {
+            const bridge = new THREE.Group();
+            const marbleTex = createMarbleTexture();
+            const marbleMat = new THREE.MeshStandardMaterial({ map: marbleTex, color: 0xf0efe9, roughness: 0.5 });
+
+            const startX = 8.2;
+            const endX = 20.5;
+            const span = endX - startX;
+            const width = 2.9;
+            const archH = 2.85;
+            const segs = 20;
+
+            for (let i = 0; i < segs; i++) {
+                const tm = (i + 0.5) / segs;
+                const x = startX + tm * span;
+                const y = 0.72 + Math.sin(tm * Math.PI) * archH;
+                const dy = Math.cos(tm * Math.PI) * archH * Math.PI / span;
+                const slope = Math.atan(dy);
+                const segLen = (span / segs) / Math.cos(slope) + 0.08;
+
+                const slab = new THREE.Mesh(new THREE.BoxGeometry(segLen, 0.42, width), marbleMat);
+                slab.position.set(x, y, 0);
+                slab.rotation.z = slope;
+                slab.castShadow = true; slab.receiveShadow = true;
+                bridge.add(slab);
+
+                [-1, 1].forEach((side) => {
+                    const parapet = new THREE.Mesh(new THREE.BoxGeometry(segLen, 0.76, 0.16), marbleMat);
+                    parapet.position.set(x, y + 0.52, side * (width / 2 - 0.1));
+                    parapet.rotation.z = slope;
+                    parapet.castShadow = true;
+                    bridge.add(parapet);
+
+                    if (i % 3 === 0 || i === segs - 1) {
+                        const post = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.12, 0.24), marbleMat);
+                        post.position.set(x, y + 0.68, side * (width / 2 - 0.1));
+                        bridge.add(post);
+
+                        const bud = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.26, 8), marbleMat);
+                        bud.position.set(x, y + 1.35, side * (width / 2 - 0.1));
+                        bridge.add(bud);
+                    }
+                });
+            }
+            scene.add(bridge);
+        }
+
+        // =========================================================================
+        // Secondary Shore Bank
+        // =========================================================================
+        function buildShoreBank() {
+            const g = new THREE.Group();
+            const rockMat = new THREE.MeshStandardMaterial({ color: 0x434d54, roughness: 0.9, flatShading: true });
+            const mossMat = new THREE.MeshStandardMaterial({ color: 0x2d4a3e, roughness: 0.9, flatShading: true });
+
+            const base = new THREE.Mesh(new THREE.DodecahedronGeometry(7.2, 1), rockMat);
+            base.scale.set(1.2, 0.32, 1.5);
+            base.position.set(24.8, -0.25, 0.5);
+            base.receiveShadow = true;
+            g.add(base);
+
+            const turf = new THREE.Mesh(new THREE.CylinderGeometry(6.2, 6.8, 0.55, 10), mossMat);
+            turf.position.set(24.8, 0.72, 0.5);
+            turf.receiveShadow = true;
+            g.add(turf);
+
+            scene.add(g);
+        }
+
+        // =========================================================================
+        // 2. MAJESTIC SAKURA MOUNTAIN, ANCIENT CHERRY TREES, WATERFALL & PAGODA
+        // =========================================================================
+        function buildSakuraMountainAndWaterfall() {
+            const mtGroup = new THREE.Group();
+
+            // Helper: Sculpted Ink-Wash Karst Peak with Vertex Shading
+            function createMountainPeak(x, z, radius, height, seedColor) {
+                const geo = new THREE.ConeGeometry(radius, height, 10, 6);
+                const pos = geo.attributes.position;
+                const colors = new Float32Array(pos.count * 3);
+                const baseCol = new THREE.Color(seedColor);
+                const topCol = new THREE.Color(0x3a5260);
+                const snowSakuraTint = new THREE.Color(0x6e5d70);
+
+                for (let i = 0; i < pos.count; i++) {
+                    let vx = pos.getX(i);
+                    let vy = pos.getY(i);
+                    let vz = pos.getZ(i);
+                    const normY = (vy + height / 2) / height;
+
+                    // Organic rocky crags
+                    const angle = Math.atan2(vz, vx);
+                    const noise = 0.82 + 0.28 * Math.sin(angle * 3 + x) + 0.14 * Math.cos(normY * 9 + z);
+                    vx *= noise;
+                    vz *= noise;
+                    if (normY > 0.75) {
+                        vx *= 1.15; vz *= 1.15;
+                    }
+                    pos.setXYZ(i, vx, vy, vz);
+
+                    const c = baseCol.clone().lerp(topCol, normY).lerp(snowSakuraTint, Math.max(0, normY - 0.65) * 0.9);
+                    colors[i * 3] = c.r;
+                    colors[i * 3 + 1] = c.g;
+                    colors[i * 3 + 2] = c.b;
+                }
+                geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+                geo.computeVertexNormals();
+
+                const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({
+                    vertexColors: true, roughness: 0.92, metalness: 0.04, flatShading: true
+                }));
+                mesh.position.set(x, height * 0.44 - 2.5, z);
+                mesh.receiveShadow = true;
+                mtGroup.add(mesh);
+                return mesh;
+            }
+
+            // Main Majestic Sakura Mountain Range (櫻花高山主峰群)
+            createMountainPeak(-6, -42, 26, 46, 0x1b2f3d);
+            createMountainPeak(-26, -34, 22, 38, 0x1e3340);
+            createMountainPeak(18, -38, 21, 35, 0x1c303d);
+            createMountainPeak(-42, -16, 18, 28, 0x192b38);
+            createMountainPeak(36, -24, 19, 30, 0x1b2e3b);
+
+            // Distant Layered Ink-Wash Peaks
+            for (let i = 0; i < 16; i++) {
+                const a = (i / 16) * Math.PI * 2;
+                const r = 82 + Math.random() * 40;
+                createMountainPeak(Math.cos(a) * r, Math.sin(a) * r, 16 + Math.random() * 14, 28 + Math.random() * 34, 0x13202c);
+            }
+
+            // --- Distant Chinese Stone Pagoda on the Sakura Cliff (山間古塔) ---
+            const pagoda = new THREE.Group();
+            pagoda.position.set(-18, 20.5, -28);
+            const pagStone = new THREE.MeshStandardMaterial({ color: 0xd6d3cb, roughness: 0.7 });
+            const pagRoof = new THREE.MeshStandardMaterial({ color: 0x26313b, roughness: 0.6 });
+            for (let t = 0; t < 5; t++) {
+                const s = 1 - t * 0.14;
+                const body = new THREE.Mesh(new THREE.CylinderGeometry(0.75 * s, 0.85 * s, 1.25, 6), pagStone);
+                body.position.y = t * 1.45;
+                pagoda.add(body);
+                const roof = new THREE.Mesh(new THREE.ConeGeometry(1.45 * s, 0.75, 6), pagRoof);
+                roof.position.y = t * 1.45 + 0.82;
+                pagoda.add(roof);
+            }
+            const pagLight = new THREE.PointLight(0xffb74d, 2.0, 14, 1.6);
+            pagLight.position.y = 3.2;
+            pagoda.add(pagLight);
+            mtGroup.add(pagoda);
+
+            // --- Cascading Misty Waterfall (櫻山飛瀑) ---
+            const wfCount = 320;
+            const wfPos = new Float32Array(wfCount * 3);
+            for (let i = 0; i < wfCount; i++) {
+                const y = Math.random() * 22;
+                wfPos[i * 3] = -4.5 + (Math.random() - 0.5) * 2.4;
+                wfPos[i * 3 + 1] = y;
+                wfPos[i * 3 + 2] = -23.5 + (22 - y) * 0.18 + (Math.random() - 0.5) * 0.8;
+                waterfallData.push({ speed: 7 + Math.random() * 5, baseX: wfPos[i * 3] });
+            }
+            const wfGeo = new THREE.BufferGeometry();
+            wfGeo.setAttribute('position', new THREE.BufferAttribute(wfPos, 3));
+            waterfallParticles = new THREE.Points(wfGeo, new THREE.PointsMaterial({
+                color: 0xdff6ff, size: 0.75, transparent: true, opacity: 0.58, blending: THREE.AdditiveBlending, depthWrite: false
+            }));
+            mtGroup.add(waterfallParticles);
+
+            // --- Lush Ancient Sakura Trees across Mountain Slopes & Lakeside Banks ---
+            // Use InstancedMesh for thousands of multi-toned blossom clusters -> 60 FPS!
+            const barkMat = new THREE.MeshStandardMaterial({ color: 0x2b1b18, roughness: 0.92 });
+            const blossomMatrices = [];
+            const blossomColors = [];
+            const sakuraPalette = [
+                new THREE.Color(0xffb7d5),
+                new THREE.Color(0xffd1e6),
+                new THREE.Color(0xf48fb1),
+                new THREE.Color(0xfff0f5)
+            ];
+
+            function addSakuraTree(tx, ty, tz, scale) {
+                // Gnarled trunk + main branches
+                const trunkH = 2.6 * scale;
+                const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * scale, 0.28 * scale, trunkH, 6), barkMat);
+                trunk.position.set(tx, ty + trunkH / 2, tz);
+                trunk.rotation.z = (Math.random() - 0.5) * 0.28;
+                mtGroup.add(trunk);
+
+                // Canopy blossom clusters
+                const clusters = 14 + Math.floor(Math.random() * 10);
+                for (let c = 0; c < clusters; c++) {
+                    const ang = Math.random() * Math.PI * 2;
+                    const rad = (0.4 + Math.random() * 1.9) * scale;
+                    const hOff = trunkH * (0.75 + Math.random() * 0.65);
+
+                    dummy.position.set(tx + Math.cos(ang) * rad, ty + hOff, tz + Math.sin(ang) * rad);
+                    dummy.rotation.set(Math.random() * 3, Math.random() * 3, Math.random() * 3);
+                    const s = (0.55 + Math.random() * 0.75) * scale;
+                    dummy.scale.set(s * 1.2, s * 0.75, s * 1.2);
+                    dummy.updateMatrix();
+                    blossomMatrices.push(dummy.matrix.clone());
+                    blossomColors.push(sakuraPalette[Math.floor(Math.random() * sakuraPalette.length)]);
                 }
             }
+
+            // Lakeside & Island Sakura Trees
+            addSakuraTree(-5.8, 0.2, -3.2, 1.15);
+            addSakuraTree(-5.2, 0.2, 4.4, 0.95);
+            addSakuraTree(23.5, 0.8, -3.2, 1.35);
+            addSakuraTree(26.5, 0.8, 3.8, 1.2);
+            addSakuraTree(22.0, 0.8, 4.5, 0.95);
+
+            // Dozens of Sakura Trees blanketing the Sakura Mountain Slopes!
+            for (let i = 0; i < 68; i++) {
+                const mx = -42 + Math.random() * 82;
+                const mz = -16 - Math.random() * 34;
+                // Estimate height on mountain slopes
+                const distMain = Math.hypot(mx + 6, mz + 42);
+                const distLeft = Math.hypot(mx + 26, mz + 34);
+                const distRight = Math.hypot(mx - 18, mz + 38);
+                const h1 = Math.max(0, (1 - distMain / 26) * 34);
+                const h2 = Math.max(0, (1 - distLeft / 22) * 26);
+                const h3 = Math.max(0, (1 - distRight / 21) * 24);
+                const my = Math.max(h1, h2, h3) - 1.5;
+
+                if (my > 0.5 && my < 28) {
+                    addSakuraTree(mx, my, mz, 1.1 + Math.random() * 1.25);
+                }
+            }
+
+            const blossomGeo = new THREE.IcosahedronGeometry(0.85, 1);
+            const blossomMat = new THREE.MeshStandardMaterial({
+                color: 0xffffff,
+                emissive: 0x3b1022,
+                emissiveIntensity: 0.22,
+                roughness: 0.7,
+                flatShading: true
+            });
+            const blossomInst = new THREE.InstancedMesh(blossomGeo, blossomMat, blossomMatrices.length);
+            for (let i = 0; i < blossomMatrices.length; i++) {
+                blossomInst.setMatrixAt(i, blossomMatrices[i]);
+                blossomInst.setColorAt(i, blossomColors[i]);
+            }
+            blossomInst.instanceMatrix.needsUpdate = true;
+            blossomInst.instanceColor.needsUpdate = true;
+            mtGroup.add(blossomInst);
+
+            scene.add(mtGroup);
         }
 
-        window.onload = function() {
-            generateWatermarks();
-            calculate();
-        };
+        // =========================================================================
+        // 3. MASSIVE REAL-TIME FALLING SAKURA PETALS (5,500 Instanced 3D Petals)
+        // =========================================================================
+        function buildMassiveFallingSakura() {
+            // Custom curved 3D sakura petal geometry
+            const shape = new THREE.Shape();
+            shape.moveTo(0, 0);
+            shape.bezierCurveTo(0.11, 0.08, 0.14, 0.24, 0.03, 0.34);
+            shape.lineTo(0, 0.28); // Classic sakura notch
+            shape.lineTo(-0.03, 0.34);
+            shape.bezierCurveTo(-0.14, 0.24, -0.11, 0.08, 0, 0);
+
+            const petalGeo = new THREE.ShapeGeometry(shape, 4);
+            // Slight 3D curvature
+            const pPos = petalGeo.attributes.position;
+            for (let i = 0; i < pPos.count; i++) {
+                const x = pPos.getX(i);
+                const y = pPos.getY(i);
+                pPos.setZ(i, (x * x + y * y) * 0.45);
+            }
+            petalGeo.computeVertexNormals();
+
+            const petalMat = new THREE.MeshBasicMaterial({
+                color: 0xffffff,
+                side: THREE.DoubleSide,
+                transparent: true,
+                opacity: 0.92
+            });
+
+            sakuraInstancedMesh = new THREE.InstancedMesh(petalGeo, petalMat, MAX_PETALS);
+            sakuraInstancedMesh.count = activePetalCount;
+
+            const colors = [
+                new THREE.Color(0xffc2dd),
+                new THREE.Color(0xffd9eb),
+                new THREE.Color(0xff9ec7),
+                new THREE.Color(0xfff5f9)
+            ];
+
+            for (let i = 0; i < MAX_PETALS; i++) {
+                const state = {
+                    x: (Math.random() - 0.5) * 95,
+                    y: Math.random() * 40 + 0.2,
+                    z: (Math.random() - 0.5) * 95 - 10,
+                    vx: 0.6 + Math.random() * 1.1,
+                    vy: -(0.7 + Math.random() * 1.1),
+                    vz: 0.5 + Math.random() * 1.0,
+                    rx: Math.random() * Math.PI * 2,
+                    ry: Math.random() * Math.PI * 2,
+                    rz: Math.random() * Math.PI * 2,
+                    vrx: (Math.random() - 0.5) * 3.2,
+                    vry: (Math.random() - 0.5) * 3.2,
+                    vrz: (Math.random() - 0.5) * 3.2,
+                    scale: 0.55 + Math.random() * 0.85,
+                    phase: Math.random() * Math.PI * 2,
+                    floating: false,
+                    floatTimer: 0
+                };
+                petalStates.push(state);
+                sakuraInstancedMesh.setColorAt(i, colors[i % colors.length]);
+            }
+            sakuraInstancedMesh.instanceColor.needsUpdate = true;
+            scene.add(sakuraInstancedMesh);
+        }
+
+        // =========================================================================
+        // Lotus Leaves & Blooming Lotuses
+        // =========================================================================
+        function buildLotusField() {
+            const group = new THREE.Group();
+            const leafMat = new THREE.MeshStandardMaterial({ color: 0x225c3a, roughness: 0.75, side: THREE.DoubleSide });
+            const petalMat = new THREE.MeshStandardMaterial({ color: 0xffb3c6, emissive: 0x451020, emissiveIntensity: 0.2, roughness: 0.5 });
+
+            const clusters = [[-10, 9], [-14, 2], [-8, -11], [6, -12], [14, -9], [14, 10], [4, 14]];
+            clusters.forEach(([cx, cz]) => {
+                for (let i = 0; i < 6; i++) {
+                    const lx = cx + (Math.random() - 0.5) * 7;
+                    const lz = cz + (Math.random() - 0.5) * 7;
+                    const leafGeo = new THREE.CircleGeometry(0.6 + Math.random() * 0.5, 14, 0, Math.PI * 1.88);
+                    leafGeo.rotateX(-Math.PI / 2);
+                    const leaf = new THREE.Mesh(leafGeo, leafMat);
+                    leaf.position.set(lx, 0.08, lz);
+                    leaf.rotation.y = Math.random() * Math.PI * 2;
+                    group.add(leaf);
+
+                    if (Math.random() > 0.55) {
+                        const fl = new THREE.Group();
+                        fl.position.set(lx, 0.14, lz);
+                        for (let p = 0; p < 8; p++) {
+                            const pa = (p / 8) * Math.PI * 2;
+                            const pt = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.4, 4), petalMat);
+                            pt.position.set(Math.cos(pa) * 0.18, 0.12, Math.sin(pa) * 0.18);
+                            pt.rotation.z = -Math.cos(pa) * 0.65;
+                            pt.rotation.x = Math.sin(pa) * 0.65;
+                            fl.add(pt);
+                        }
+                        group.add(fl);
+                    }
+                }
+            });
+            scene.add(group);
+        }
+
+        // =========================================================================
+        // Interactive River Lanterns & Water Ripples
+        // =========================================================================
+        function spawnWaterRipple(x, z) {
+            const ring = new THREE.Mesh(
+                new THREE.RingGeometry(0.25, 0.35, 24),
+                new THREE.MeshBasicMaterial({ color: 0xffd8a8, transparent: true, opacity: 0.75, side: THREE.DoubleSide })
+            );
+            ring.rotation.x = -Math.PI / 2;
+            ring.position.set(x, 0.09, z);
+            ring.userData = { age: 0 };
+            scene.add(ring);
+            waterRipples.push(ring);
+        }
+
+        function spawnRiverLantern(x, z, announce = false) {
+            const lantern = new THREE.Group();
+            lantern.position.set(x, 0.12, z);
+
+            const petalMat = new THREE.MeshStandardMaterial({
+                color: 0xffc8dd, emissive: 0xff6b6b, emissiveIntensity: 0.95, roughness: 0.4
+            });
+            const base = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.32, 0.28, 0.06, 8),
+                new THREE.MeshStandardMaterial({ color: 0x3b261d, roughness: 0.8 })
+            );
+            lantern.add(base);
+
+            for (let i = 0; i < 6; i++) {
+                const a = (i / 6) * Math.PI * 2;
+                const p = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.34, 4), petalMat);
+                p.position.set(Math.cos(a) * 0.17, 0.15, Math.sin(a) * 0.17);
+                p.rotation.z = -Math.cos(a) * 0.55;
+                p.rotation.x = Math.sin(a) * 0.55;
+                lantern.add(p);
+            }
+
+            const core = new THREE.Mesh(new THREE.SphereGeometry(0.1, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfff3b0 }));
+            core.position.y = 0.18;
+            lantern.add(core);
+
+            if (riverLanterns.length < 14) {
+                const glow = new THREE.PointLight(0xff9e44, 0.95, 7, 2);
+                glow.position.y = 0.35;
+                lantern.add(glow);
+            }
+
+            const ang = Math.random() * Math.PI * 2;
+            lantern.userData = {
+                vx: Math.cos(ang) * (0.16 + Math.random() * 0.16),
+                vz: Math.sin(ang) * (0.16 + Math.random() * 0.16),
+                phase: Math.random() * Math.PI * 2
+            };
+            scene.add(lantern);
+            riverLanterns.push(lantern);
+            spawnWaterRipple(x, z);
+
+            if (riverLanterns.length > 26) {
+                scene.remove(riverLanterns.shift());
+            }
+            if (announce) showToast('已放出一盞祈願河燈 🏮');
+        }
+
+        function buildInitialRiverLanterns() {
+            [[-6, 11], [3, 14], [11, 8], [-12, -4], [7, -11], [15, -6], [-2, -14]].forEach(([x, z]) => {
+                spawnRiverLantern(x, z, false);
+            });
+        }
+
+        // =========================================================================
+        // Atmosphere & Smooth Camera Transitions
+        // =========================================================================
+        function applyAtmosphere(key) {
+            const a = ATMOSPHERES[key];
+            if (!a) return;
+            currentAtmoKey = key;
+
+            scene.background.setHex(a.bg);
+            scene.fog.color.setHex(a.fog);
+            scene.fog.density = a.fogDensity;
+
+            ambientLight.color.setHex(a.ambient);
+            ambientLight.intensity = a.ambientInt;
+            hemiLight.color.setHex(a.hemiSky);
+            hemiLight.groundColor.setHex(a.hemiGround);
+            hemiLight.intensity = a.hemiInt;
+            dirLight.color.setHex(a.dirColor);
+            dirLight.intensity = a.dirInt;
+            dirLight.position.set(...a.dirPos);
+
+            waterMesh.material.color.setHex(a.waterColor);
+            waterMesh.material.emissive.setHex(a.waterEmissive);
+
+            moonGroup.position.set(...a.moonPos);
+            moonGroup.scale.setScalar(a.moonScale);
+            moonMesh.material.color.setHex(a.moonColor);
+            moonHalo.material.color.setHex(a.moonColor);
+            starsPoints.material.opacity = a.starsOpacity;
+
+            palaceLanterns.forEach((l) => {
+                if (l.userData.light) l.userData.light.intensity = a.lanternInt;
+            });
+
+            cloudsGroup.children.forEach((cl) => {
+                cl.children.forEach((p) => {
+                    p.material.color.setHex(a.cloudColor);
+                    p.material.opacity = a.cloudOpacity;
+                });
+            });
+
+            document.getElementById('current-mood-label').textContent = a.name;
+            showToast(`已切換至「${a.name}」`);
+        }
+
+        function transitionCamera(presetKey) {
+            const p = CAM_PRESETS[presetKey];
+            if (!p) return;
+            camTransition = {
+                startPos: camera.position.clone(),
+                endPos: p.pos.clone(),
+                startTarget: controls.target.clone(),
+                endTarget: p.target.clone(),
+                progress: 0
+            };
+            showToast(`視角切換：${p.name}`);
+        }
+
+        function showToast(msg) {
+            const c = document.getElementById('toast-container');
+            c.innerHTML = '';
+            const el = document.createElement('div');
+            el.className = 'ink-glass toast-anim rounded-full px-4 py-1.5 text-xs text-amber-100 whitespace-nowrap';
+            el.textContent = msg;
+            c.appendChild(el);
+        }
+
+        // =========================================================================
+        // Events & UI Binding
+        // =========================================================================
+        function setupEvents() {
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+
+            const dom = renderer.domElement;
+            dom.addEventListener('pointerdown', (e) => {
+                pointerDownPos = { x: e.clientX, y: e.clientY };
+                camTransition = null; // Cancel auto transition if user drags
+            });
+
+            dom.addEventListener('pointerup', (e) => {
+                if (Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 6) return;
+                pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+                pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+                raycaster.setFromCamera(pointer, camera);
+                const hits = raycaster.intersectObject(waterMesh);
+                if (hits.length > 0) {
+                    const pt = hits[0].point;
+                    if (Math.hypot(pt.x, pt.z) > 8.2 && Math.hypot(pt.x - 24.8, pt.z - 0.5) > 7.5) {
+                        spawnRiverLantern(pt.x, pt.z, true);
+                    }
+                }
+            });
+        }
+
+        function setupUI() {
+            const toggleBtn = document.getElementById('toggle-panel-btn');
+            const panelBody = document.getElementById('panel-body');
+            const chevron = document.getElementById('panel-chevron');
+            let open = true;
+            toggleBtn.addEventListener('click', () => {
+                open = !open;
+                panelBody.style.display = open ? 'block' : 'none';
+                chevron.style.transform = open ? 'rotate(0deg)' : 'rotate(-90deg)';
+            });
+
+            // Atmosphere buttons
+            const presetBtns = document.querySelectorAll('.preset-btn');
+            presetBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    presetBtns.forEach((b) => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    applyAtmosphere(btn.dataset.preset);
+                });
+            });
+
+            // Camera preset buttons
+            const camBtns = document.querySelectorAll('.cam-btn');
+            camBtns.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    camBtns.forEach((b) => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    transitionCamera(btn.dataset.cam);
+                });
+            });
+
+            // Sakura Density Slider
+            const densitySlider = document.getElementById('slider-density');
+            const densityLabel = document.getElementById('sakura-density-label');
+            densitySlider.addEventListener('input', (e) => {
+                activePetalCount = parseInt(e.target.value, 10);
+                sakuraInstancedMesh.count = activePetalCount;
+                const tag = activePetalCount < 2000 ? '細雨落櫻' : activePetalCount < 4500 ? '漫天櫻雪' : '暴風櫻吹雪';
+                densityLabel.textContent = `${tag} (${activePetalCount})`;
+            });
+
+            // Wind Speed Slider
+            const windSlider = document.getElementById('slider-wind');
+            const windLabel = document.getElementById('wind-speed-label');
+            windSlider.addEventListener('input', (e) => {
+                windStrength = parseFloat(e.target.value);
+                windLabel.textContent = windStrength < 0.8 ? '輕風徐來' : windStrength < 1.8 ? '微風拂面' : '山風呼嘯';
+            });
+
+            // Lantern, Auto-rotate, Reset
+            document.getElementById('btn-lantern').addEventListener('click', () => {
+                const a = Math.random() * Math.PI * 2;
+                const r = 10 + Math.random() * 9;
+                spawnRiverLantern(Math.cos(a) * r, Math.sin(a) * r, true);
+            });
+
+            const btnAuto = document.getElementById('btn-autorotate');
+            btnAuto.addEventListener('click', () => {
+                controls.autoRotate = !controls.autoRotate;
+                btnAuto.classList.toggle('active', controls.autoRotate);
+                showToast(controls.autoRotate ? '已開啟自動環視' : '已停止自動環視');
+            });
+
+            document.getElementById('btn-reset').addEventListener('click', () => {
+                camBtns.forEach((b) => b.classList.toggle('active', b.dataset.cam === 'overview'));
+                transitionCamera('overview');
+            });
+        }
+
+        // =========================================================================
+        // Main 60 FPS Animation Loop
+        // =========================================================================
+        function animate() {
+            requestAnimationFrame(animate);
+            const dt = Math.min(clock.getDelta(), 0.05);
+            const t = clock.getElapsedTime();
+
+            // 1. Smooth Camera Transition
+            if (camTransition) {
+                camTransition.progress = Math.min(1, camTransition.progress + dt * 1.15);
+                const ease = 1 - Math.pow(1 - camTransition.progress, 3);
+                camera.position.lerpVectors(camTransition.startPos, camTransition.endPos, ease);
+                controls.target.lerpVectors(camTransition.startTarget, camTransition.endTarget, ease);
+                if (camTransition.progress >= 1) camTransition = null;
+            }
+
+            // 2. Animated Lake Waves
+            const wPos = waterGeo.attributes.position;
+            for (let i = 0; i < wPos.count; i++) {
+                const x = wPos.getX(i);
+                const z = wPos.getZ(i);
+                wPos.setY(i, waterBaseY[i] + Math.sin(x * 0.2 + t * 1.1) * 0.065 + Math.cos(z * 0.18 + t * 0.9) * 0.055);
+            }
+            wPos.needsUpdate = true;
+
+            // 3. Swaying Palace Lanterns & Wind Bells
+            palaceLanterns.forEach((l) => {
+                l.rotation.z = Math.sin(t * 1.5 + l.userData.phase) * 0.055 * windStrength;
+                l.rotation.x = Math.cos(t * 1.2 + l.userData.phase) * 0.035 * windStrength;
+            });
+            windBells.forEach((b) => {
+                b.rotation.z = Math.sin(t * 2.8 + b.userData.phase) * 0.12 * windStrength;
+            });
+
+            // 4. Waterfall Animation
+            const wfPos = waterfallParticles.geometry.attributes.position;
+            for (let i = 0; i < waterfallData.length; i++) {
+                let y = wfPos.getY(i) - waterfallData[i].speed * dt;
+                if (y < 0.2) y = 22;
+                wfPos.setY(i, y);
+                wfPos.setZ(i, -23.5 + (22 - y) * 0.18);
+            }
+            wfPos.needsUpdate = true;
+
+            // 5. Massive Real-Time Falling Sakura Petals (InstancedMesh)
+            const gustX = Math.sin(t * 0.45) * 1.2 * windStrength;
+            const gustZ = (0.9 + Math.cos(t * 0.35) * 0.5) * windStrength;
+
+            for (let i = 0; i < activePetalCount; i++) {
+                const p = petalStates[i];
+                if (!p.floating) {
+                    p.x += (p.vx * windStrength + gustX + Math.sin(t * 1.8 + p.phase) * 0.65) * dt;
+                    p.y += p.vy * (0.75 + windStrength * 0.25) * dt;
+                    p.z += (p.vz * windStrength + gustZ + Math.cos(t * 1.5 + p.phase) * 0.5) * dt;
+
+                    p.rx += p.vrx * dt;
+                    p.ry += p.vry * dt;
+                    p.rz += p.vrz * dt;
+
+                    if (p.y <= 0.09) {
+                        p.y = 0.09;
+                        p.floating = true;
+                        p.floatTimer = 3.5 + Math.random() * 4.0;
+                        p.rx = Math.PI / 2;
+                    }
+                } else {
+                    // Gently float on water surface before respawning from Sakura Mountain
+                    p.x += gustX * 0.22 * dt;
+                    p.z += gustZ * 0.22 * dt;
+                    p.floatTimer -= dt;
+                    if (p.floatTimer <= 0) {
+                        p.floating = false;
+                        p.x = (Math.random() - 0.5) * 90;
+                        p.y = 26 + Math.random() * 18;
+                        p.z = -48 + Math.random() * 75;
+                    }
+                }
+
+                // Wrap bounds
+                if (p.x > 55) p.x = -55;
+                if (p.x < -55) p.x = 55;
+                if (p.z > 55) p.z = -50;
+
+                dummy.position.set(p.x, p.y, p.z);
+                dummy.rotation.set(p.rx, p.ry, p.rz);
+                dummy.scale.setScalar(p.scale);
+                dummy.updateMatrix();
+                sakuraInstancedMesh.setMatrixAt(i, dummy.matrix);
+            }
+            sakuraInstancedMesh.instanceMatrix.needsUpdate = true;
+
+            // 6. Floating River Lanterns & Expanding Water Ripples
+            riverLanterns.forEach((rl) => {
+                const d = rl.userData;
+                rl.position.x += d.vx * dt;
+                rl.position.z += d.vz * dt;
+                rl.position.y = 0.12 + Math.sin(t * 2.0 + d.phase) * 0.04;
+                rl.rotation.y += 0.22 * dt;
+                if (Math.hypot(rl.position.x, rl.position.z) > 40) {
+                    d.vx *= -1; d.vz *= -1;
+                }
+            });
+
+            for (let i = waterRipples.length - 1; i >= 0; i--) {
+                const r = waterRipples[i];
+                r.userData.age += dt;
+                const s = 1 + r.userData.age * 4.5;
+                r.scale.set(s, s, 1);
+                r.material.opacity = Math.max(0, 0.75 * (1 - r.userData.age / 1.8));
+                if (r.userData.age >= 1.8) {
+                    scene.remove(r);
+                    waterRipples.splice(i, 1);
+                }
+            }
+
+            // 7. Drifting Mist Clouds
+            cloudsGroup.children.forEach((cl) => {
+                cl.userData.angle += cl.userData.speed * dt;
+                cl.position.x = Math.cos(cl.userData.angle) * cl.userData.dist;
+                cl.position.z = Math.sin(cl.userData.angle) * cl.userData.dist;
+            });
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        window.addEventListener('load', init);
     </script>
 </body>
 </html>
